@@ -1,0 +1,66 @@
+# Codex Memory Kit
+
+[![Tests](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml/badge.svg)](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml)
+[English quick start](README.en.md) · [复盘与审批](review/README.md) · [翻译技能](skills/translate-longform-zh/SKILL.md) · [MIT](LICENSE)
+
+让 Codex 在新会话里记得你的偏好，也知道哪些做法**只适用于当前项目**。记忆是你能直接编辑的 Markdown 文件。复盘先生成修改建议，经你逐条确认才写入正式记忆。
+
+例如，“回答时先说结论”可以用于所有项目，而“发布前检查链接”只用于文档站点。切换到另一个仓库，Codex 仍会先说结论，但不会加载站点的项目页。
+
+## 快速开始
+
+需要 Python 3.10+，无需安装 Python 包。Git 项目还需本机有 Git。若系统命令为 `python3`，请替换下文的 `python`。
+
+```sh
+git clone https://github.com/wind127/codex-memory-kit.git
+cd codex-memory-kit
+python -I -B -X utf8 init.py
+```
+
+**到这里仅预览。** 确认输出路径后运行以下命令，创建独立的私有目录 `~/brain`。
+
+```sh
+python -I -B -X utf8 init.py --apply
+```
+
+已有同名非空目录时，给两条命令都加 `--home "<其他空目录的绝对路径>"`。安装器拒绝写入开源仓库或现有 Git 工作区，不会覆盖旧资料。
+
+### 让记忆生效
+
+1. 在私有目录的 `voice.md` 里写一句通用偏好，注明日期。也可以先让 Codex 逐个提问，只记录你确认的答案。
+2. 检查生成的 `GLOBAL.md`。将其中带起止标记的规则合并到 [Codex 全局指令](https://developers.openai.com/codex/guides/agents-md)（默认 `~/.codex/AGENTS.md`）。保留现有内容。若设置了 `CODEX_HOME` 或非空的 `AGENTS.override.md`，请合并到实际生效的文件。
+3. 在目标项目开新会话，问“我的回复偏好是什么？当前项目键是什么？”然后试说“仅在这个项目记住，发布前检查链接”。核对写入的 `projects/<项目键>.md`，再换个仓库，确认这条约定没有被加载。
+
+手动检查时，在目标项目运行 `GLOBAL.md` 里的命令。加 `--key` 只显示项目键。同一 Git 仓库的子目录和工作树共用一个键。非 Git 目录按当前路径区分。移动仓库后请重新核对键。
+
+| 私有目录中的文件 | 用途 |
+| --- | --- |
+| `me.md`、`voice.md`、`facts.md` | 每次读入的协作习惯、表达偏好和已确认的事实 |
+| `projects/<项目键>.md` | 只读匹配当前项目的一页 |
+| `taste.md`、`decisions.md` | 按需查看的质量标准和决定 |
+| `inbox.md`、`proposed/` | 个人手记和待审建议，默认不进入 Git |
+
+## 两个可选功能
+
+**每日复盘。** 可以只用手记，也可以明确授权 Codex 桌面工具读取本机所有未归档聊天。按北京时间处理已结束的自然日，记录建议的依据、范围、拟写入文字和编号。回复 `采纳 编号` 或 `拒绝 编号` 由助手处理。安装器不读取聊天，也不启用自动化。[手动操作与定时任务模板](review/README.md)
+
+**英文长文中译。** 单独复制 [技能目录](skills/translate-longform-zh/) 到 `~/.agents/skills/translate-longform-zh/`，已有同名技能时先比较内容。新会话输入 `$translate-longform-zh 请完整翻译这篇英文文章`，附链接、文件或正文。Codex 翻译并核对图表、数字、代码和提示词，脚本负责生成离线 HTML 和 Markdown。[9 个自编评测案例](evals/translate-longform-zh/README.md)
+
+## 隐私、升级和撤回
+
+- 私有目录保存明文。项目键用于选择文件，不限制其他程序访问。进入 Codex 会话的文字可能交给模型服务。请勿写入凭据或上传私有目录。详见 [安全说明](SECURITY.md)。
+- 需要版本管理时，在私有目录单独运行 `git init`，不添加远端，只提交核对过的文件。个人手记和建议另行安全备份。
+- 更新开源仓库不会覆盖已安装副本。升级前备份，逐个比较脚本和规则，保留资料并重新核实定时任务的校验值。
+- 停用时先暂停定时任务，再从全局指令移除 `codex-memory-kit:start` 至 `codex-memory-kit:end`（含标记）。技能可单独移出技能目录。无需删除私有资料。
+
+## 开发与测试
+
+离线测试只用临时文件和模拟聊天。运行全部测试需要 Git、Python 和 Node.js 22。测试不调用模型，也不代表译文质量评分。提交改动时请附可复现的虚构案例。
+
+```sh
+python -I -B -X utf8 -m unittest discover -s tests -v
+python -I -B -X utf8 -m unittest discover -s review/tests -v
+node --test review/tests/collect.test.cjs
+```
+
+项目受 [Greg Isenberg 的智能体使用指南](https://x.com/gregisenberg/status/2128546860163879229) 启发。仓库仅提供独立实现和自编案例，未收录指南原文、译文或配图。项目由社区维护，与 OpenAI 无隶属关系。

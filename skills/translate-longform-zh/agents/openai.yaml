@@ -1,0 +1,4 @@
+interface:
+  display_name: "英文长文中译"
+  short_description: "逐段翻译英文文章，核对图表与代码，生成简体中文网页和 Markdown"
+  default_prompt: "请用 $translate-longform-zh 把这篇英文文章译成简体中文，核对原文和图表后交付 HTML 与 Markdown。"

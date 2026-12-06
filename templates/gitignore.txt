@@ -1,0 +1,7 @@
+/inbox.md
+/proposed/
+/local/
+/GLOBAL.md
+/evals/*/runs/
+__pycache__/
+*.pyc
