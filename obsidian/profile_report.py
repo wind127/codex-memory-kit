@@ -30,37 +30,50 @@ LABELS = {
 RULES = {
     "research": (r"论文|文献|学术|期刊|审稿|答辩|开题|同行评审|课题|学位|投稿|引文|参考书目|"
                  r"实验(?:设计|组|结果|方案)|(?:对照|消融|随机)实验|研究(?:方法|假设|设计|课题|样本)|"
+                 r"科研|综述|因果推断|随机分组|显著性检验|置信区间|"
                  r"\b(?:papers?|research|thesis|dissertations?|peer[- ]review\w*|studies|scientific study|"
                  r"literature review|academic|citations?|bibliograph\w+|experiments?|experimental design|"
-                 r"journal articles?|manuscripts?|control group|study design|meta-analysis)\b"),
+                 r"journal articles?|manuscripts?|control group|study design|meta-analysis|"
+                 r"systematic reviews?|(?:field|cohort|pilot|longitudinal) study|causal inference|"
+                 r"hypothesis test\w*|randomized trials?|confidence intervals?)\b"),
     "career": (r"面试|简历|招聘|校招|求职|实习|岗位|找工作|跳槽|投递简历|"
                r"\b(?:interviews?|resumes?|jobs?|hiring|internships?|cv|recruit\w+|cover letters?)\b|résumé"),
     "creative": (r"小说|剧本|故事|诗歌|首诗|短诗|写诗|自由诗|诗句|童话|散文|主角|人物设定|情节|"
-                 r"台词|独白|悬念|篇章|寓言|"
+                 r"台词|独白|悬念|篇章|寓言|对话体|俳句|戏剧|短篇|"
                  r"\b(?:fiction|novels?|stor(?:y|ies)|poems?|poetry|screenplays?|prose|dialogue|"
                  r"character arc|plot twist|fairy tales?|haiku|sonnets?|monologues?|stanzas?|"
-                 r"fictional|protagonist|fables?|short play)\b"),
+                 r"fictional|protagonist|fables?|(?:short|radio|stage) play|stage directions?|"
+                 r"opening scene|limericks?|verses?|flash fiction|fantasy world)\b"),
     "code": (r"代码|程序|部署|脚本|编程|开发|软件|调试|接口|单元测试|报错|数据库|开源|"
+             r"编译|命令行|环境变量|合并分支|函数调用|前端|后端|堆栈|重构|"
              r"\b(?:cod(?:e|ing)|python|github|git|deploy\w*|javascript|typescript|java|html|css|sql|"
              r"debug\w*|software|docker|programming|apis?|endpoints?|unit tests?|refactor\w*|"
              r"databases?|bug fix\w*|web apps?|web applications?|scripts?|compilers?|"
-             r"rust|node\.js|react\.js|stack trace|runtime errors?|source code|gitlab)\b"),
+             r"rust|node\.js|react\.js|stack trace|runtime errors?|source code|gitlab|"
+             r"command[- ]line|pull requests?|unit testing|bash|middleware|npm|"
+             r"training loop|pytorch|tensorflow|react (?:component|hook|state)s?)\b"),
     "ai": (r"人工智能|大模型|语言模型|提示词|智能体|聊天机器人|深度学习|机器学习|检索增强生成|神经网络|"
-           r"模型(?:微调|训练|推理|幻觉)|(?:翻译|生成|扩散|训练|微调)模型|分类器|向量检索|"
+           r"模型(?:微调|训练|推理|幻觉)|(?:翻译|生成|扩散|训练|微调|分类|嵌入|对话)模型|"
+           r"分类器|向量检索|语义检索|注意力机制|计算机视觉|图像(?:分类|识别)|"
            r"\b(?:ai|llms?|chatgpt|claude|agents?|language models?|chatbots?|machine learning|"
            r"deep learning|neural networks?|prompts?|generative models?|embeddings?|rag|"
-           r"classifiers?|fine[- ]tun\w+|diffusion models?|model training|training data)\b"),
-    "media": (r"视频|图表|图片|图像|海报|插画|摄影|照片|录音|音频|剪辑|字幕|动画|图标|配色|排版|"
+           r"classifiers?|fine[- ]tun\w+|diffusion models?|model training|training data|"
+           r"image (?:recognition|classification)|computer vision|semantic search|vector search|"
+           r"transformer models?|text generation|recommender systems?)\b"),
+    "media": (r"视频|图表|图片|图像(?!(?:分类|识别))|海报|插画|摄影|照片|录音|音频|剪辑|字幕|动画|图标|配色|排版|"
               r"柱状图|折线图|可视化|配音|播客|封面|界面|版式|视觉设计|分镜|音轨|短片|"
-              r"\b(?:videos?|images?|posters?|illustrat\w+|photos?|photograph\w*|audio|podcasts?|"
+              r"\b(?:videos?|images?(?! (?:recognition|classification))|posters?|illustrat\w+|"
+              r"photos?|photograph\w*|audio|podcasts?|sound design|voice[- ]?overs?|"
               r"animations?|subtitles?|charts?|logos?|typography|icons?|infographics?|color palettes?|"
               r"recordings?|layouts?|type scale|ui design|user interface|soundtracks?|storyboards?|"
               r"book covers?|graphics?|portraits?|footage|wireframes?|ui)\b"),
     "knowledge": (r"知识库|笔记|复盘|双链|反向链接|记忆(?:系统|管理|文件|库)|日记|知识管理|卡片盒|"
-                  r"知识卡片|双向链接|个人知识|记事本|周回顾|"
+                  r"(?:知识|阅读|摘录|概念)卡片|双向链接|个人知识|记事本|周回顾|"
+                  r"(?:记住|记得|保留|记录|保存).{0,12}偏好|长期记忆|"
                   r"\b(?:obsidian|notion|notes|knowledge bases?|knowledge management|"
                   r"backlinks?|flashcards?|personal memory|second brain|journaling|zettelkasten|"
-                  r"notebooks?|note[- ]taking|retrospectives?|daily journal|memory files?|wiki)\b"),
+                  r"notebooks?|note[- ]taking|retrospectives?|(?:daily|decision|personal) journals?|"
+                  r"reading logs?|memory files?|wiki|decision logs?)\b"),
 }
 PATTERNS = {key: re.compile(rx, re.I | re.ASCII) for key, rx in RULES.items()}
 # Common uses outside the intended topics. Exclude only the ambiguous word,
@@ -74,7 +87,8 @@ AMBIGUOUS = re.compile(
     r"(?<=to )resume\b|(?<=please )resume\b|开源节流", re.I | re.ASCII)
 INTERNAL = re.compile(
     r"^(?:# AGENTS\.md\b|<(?:environment_context|subagent_notification|turn_aborted|"
-    r"system-reminder|heartbeat|automation|task-notification|codex_internal_context|"
+    r"system-reminder|heartbeat|automation|task[-_]notification|codex_internal_context|"
+    r"send_user_message_question_reply|realtime_delegation|"
     r"command-name|skill|permissions)\b|Automation(?: ID)?:|自动化[:：])", re.I)
 ATTACHMENT = re.compile(
     r"\[User attached \d+ (?:images?|files?|attachments?); [^\]\n]*not included\]"

@@ -79,6 +79,7 @@ class ProfileCase(unittest.TestCase):
     def test_no_role_or_context_leak_and_no_execution(self):
         rows = [event("论文", role=r) for r in ("assistant", "system", "developer", "tool", None)]
         rows += [event("论文", source=CANARY), event("> 论文"), event("# AGENTS.md instructions\n论文"),
+                 event("<send_user_message_question_reply>面试"), event("<task_notification>论文"),
                  event("<automation>论文"), event("  "), event("[User attached 3 images; image contents were not included]"),
                  event("论文", chat_id=None), event("论文", turn_id={}), 0, {},
                  event("Files mentioned: 论文\n## My request:\n" + CANARY + " 请核对笔记")]
