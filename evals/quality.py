@@ -31,7 +31,9 @@ def probe(text, sources=None):
     review = dict(format="selfdiff.memory-review.v1", insight_id="a"*32, revision=1, text=text,
                   sources=sources, verdict="confirmed", origin="user_revision")
     with TemporaryDirectory() as temp:
-        path = Path(temp) / "sample.json"
+        # A Windows runner can supply a short (8.3) alias for its temp root.
+        # Canonicalize our own test directory before creating the input.
+        path = Path(temp).resolve() / "sample.json"
         raw = json.dumps(review).encode()
         path.write_bytes(raw)
         try:
