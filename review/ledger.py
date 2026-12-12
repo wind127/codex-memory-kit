@@ -107,7 +107,34 @@ def review_sources(records):
     return sources
 
 
-def preview_selfdiff(path):
+def check_index(index, sources):
+    """Check only metadata from a user-supplied RecallNest preview."""
+    path = index.absolute()
+    if path.suffix.lower() != ".json" or not path.is_file() or path.stat().st_size > 65536:
+        raise ValueError
+    data = json.loads(read(path), object_pairs_hook=unique_keys)
+    if (not isinstance(data, dict) or set(data) != {"written", "selection_sha256", "message_count", "messages"}
+            or type(data["written"]) is not bool or not re.fullmatch(r"[0-9a-f]{64}", data["selection_sha256"])
+            or type(data["message_count"]) is not int or not isinstance(data["messages"], list)
+            or not 1 <= len(data["messages"]) == data["message_count"] <= 50):
+        raise ValueError
+    fields = SOURCE_FIELDS - {"source", "relation"}
+    rows = {}
+    for item in data["messages"]:
+        if (not isinstance(item, dict) or set(item) != fields or not valid_version(item["version"])
+                or not ARCHIVE_ID.fullmatch(item["message_id"]) or not ARCHIVE_ID.fullmatch(item["conversation_id"])
+                or item["message_id"] in rows):
+            raise ValueError
+        stamp = dt.datetime.fromisoformat(item["timestamp"])
+        if stamp.tzinfo != dt.timezone.utc or stamp.isoformat() != item["timestamp"]:
+            raise ValueError
+        rows[item["message_id"]] = item
+    for source in sources:
+        if rows.get(source["message_id"]) != {field: source[field] for field in fields}:
+            raise ValueError
+
+
+def preview_selfdiff(path, index=None):
     try:
         path = path.absolute()
         if path.suffix.lower() != ".json" or not path.is_file() or path.stat().st_size > 65536:
@@ -119,14 +146,19 @@ def preview_selfdiff(path):
                 or not valid_version(data["revision"])):
             raise ValueError
         sources = review_sources(data["sources"])
+        if index is not None:
+            check_index(index, sources)
         text = clean(data["text"], 400)
         text.encode("utf-8")
         if re.search(r"[\u0080-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]", text):
             raise ValueError
-    except (OSError, RuntimeError, TypeError, ValueError, OverflowError):
+    except (OSError, RuntimeError, TypeError, ValueError, OverflowError, KeyError):
         raise ValueError("无法预览。请检查 SelfDiff 复核文件、证据和敏感信息。") from None
     return {"status": "待人工确认", "written": False, "insight_id": data["insight_id"],
-            "revision": data["revision"], "text": text, "sources": sources}
+            "revision": data["revision"], "text": text, "sources": sources,
+            "index_checked": index is not None, "distinct_messages": len({row["message_id"] for row in sources}),
+            "relations": {key: sum(row["relation"] == key for row in sources)
+                          for key in ("support", "counter", "context")}}
 
 
 def inbox(value):
@@ -203,12 +235,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="cmd", required=True)
     commands.add_parser("pending")
-    commands.add_parser("preview-selfdiff", help="离线预览一条本人修订，不读写记忆库").add_argument("file", type=Path)
+    preview = commands.add_parser("preview-selfdiff", help="离线预览一条本人修订，不读写记忆库")
+    preview.add_argument("file", type=Path)
+    preview.add_argument("--index", type=Path, help="可选的 RecallNest 摘录预览索引，不含正文")
     commands.add_parser("inbox").add_argument("date")
     commands.add_parser("save", help="Read a JSON summary from stdin")
     args = parser.parse_args()
     if args.cmd == "preview-selfdiff":
-        result = preview_selfdiff(args.file)
+        result = preview_selfdiff(args.file, args.index)
     elif args.cmd == "pending":
         result = pending()
     elif args.cmd == "inbox":

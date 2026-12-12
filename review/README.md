@@ -14,6 +14,12 @@ python -I -B -X utf8 review/ledger.py preview-selfdiff "D:\Private\selfdiff-revi
 
 仅接受至多 64 KiB 的 `selfdiff.memory-review.v1` 文件，拒绝文件链接、额外字段、来源冲突、未确认记录、模型原稿格式，以及疑似包含凭据、链接或邮箱的摘要。预览会显示明文，请使用私密终端。文件没有数字签名，离线检查无法证明作者身份或得知来源后续变动。请使用自己刚下载的版本，确认内容后再单独决定是否采纳。
 
+### 对照选取索引
+
+如需排查旧版本，在 RecallNest 中重新预览选中的消息，将预览命令的输出用 `| Out-File -Encoding utf8 -NoClobber 'D:\Private\selection-index.json'` 保存到新文件。在上面的命令后加 `--index "D:\Private\selection-index.json"`。传入不含正文的索引即可，无需提供整份发言。每条证据的会话、消息、版本与 UTC 时间须全部吻合，索引可以多含未引用的消息。
+
+`index_checked` 表示是否核过所给索引，`distinct_messages` 统计独立发言数，`relations` 分列支持、反例和情境数量。一条发言可能同时承担多个关系。索引只核对元数据，不证明引文真实、文件来源或档案当前状态。
+
 ## 手动复盘
 
 在安装后的私有目录运行。请勿在开源仓库中创建配置、手记或报告。日期按北京时间（固定 UTC+8）计算，从 `config.json` 的 `start_date` 起算。只能复盘已结束的自然日。若从今天开始，明天才有首个待查日期。
