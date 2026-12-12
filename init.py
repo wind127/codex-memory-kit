@@ -5,10 +5,13 @@ import datetime as dt
 import json
 import os
 from pathlib import Path
+import runpy
 
 SOURCE = Path(__file__).resolve().parent
 PAGES = ("me.md", "voice.md", "facts.md", "taste.md", "decisions.md", "inbox.md")
-SCRIPTS = ("context.py", "review/ledger.py", "review/collect.js", "review/README.md")
+EXTENSION = ("recall.py", "review/periods.py", "review/PERIODS.md",
+             "review/distill.py", "review/DISTILL.md")
+SCRIPTS = ("context.py", "review/ledger.py", "review/collect.js", "review/README.md", *EXTENSION)
 FOLDERS = ("projects", "people", "skills", "briefs", "evals", "proposed", "local", "review")
 
 
@@ -54,10 +57,11 @@ def payload(home):
     files["config.json"] = (json.dumps({"start_date": str(today)}) + "\n").encode()
     shell, python = ("PowerShell", "python") if os.name == "nt" else ("POSIX shell", "python3")
     command = f"{python} -I -B -X utf8 {script_argument(home / 'context.py')}"
+    recall = f"{python} -I -B -X utf8 {script_argument(home / 'recall.py')} --stdin"
     snippet = source_bytes("templates/global-snippet.md").decode("utf-8")
-    files["GLOBAL.md"] = snippet.replace("{{SHELL}}", shell).replace(
-        "{{CONTEXT_COMMAND}}", command
-    ).encode("utf-8")
+    files["GLOBAL.md"] = (snippet.replace("{{SHELL}}", shell)
+                          .replace("{{RECALL_COMMAND}}", recall)
+                          .replace("{{CONTEXT_COMMAND}}", command).encode("utf-8"))
     return files
 
 
@@ -77,12 +81,44 @@ def install(home, files):
             out.write(data)
 
 
+def extend(path, apply):
+    # Reuse private-home validation and exclusive file creation. Do not run vault setup.
+    source_bytes("obsidian/setup.py")
+    setup = runpy.run_path(str(SOURCE / "obsidian" / "setup.py"))
+    home = setup["destination"](path)
+    setup["check"](home / "review", folder=True)
+    setup["git_boundary"](home / "review")
+    files = {}
+    for name in EXTENSION:
+        target = home / name
+        incoming = source_bytes(name)
+        if not setup["check"](target, optional=True):
+            files[target] = incoming
+        elif target.read_bytes().replace(b"\r\n", b"\n") != incoming.replace(b"\r\n", b"\n"):
+            raise ValueError(f"已有不同版本的 {name}，已保留原件。请先比较差异。")
+    print(f"已有私人目录　{home}")
+    if (home / "context.py").read_bytes() != source_bytes("context.py"):
+        print("保留现有启动脚本。它可能全文显示版本化记录，请仅在 local/recall 使用参考卡。")
+    print(f"新增工具与说明 {len(files)} 个。")
+    for target in files:
+        print("  " + str(target.relative_to(home)))
+    if apply:
+        setup["install"](home, [], files)
+        print("已补齐工具。保留原有启动脚本、全局规则、定时任务和记忆。")
+    else:
+        print("仅预览，未写入。确认后加 --apply。")
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("--home", type=Path, default=Path.home() / "brain", help="私人目录，默认 ~/brain")
     parser.add_argument("--apply", action="store_true", help="确认创建文件")
+    parser.add_argument("--extend", action="store_true", help="仅向已有私人目录补齐检索与复盘工具")
     args = parser.parse_args()
     try:
+        if args.extend:
+            extend(args.home, args.apply)
+            return
         home = destination(args.home)
         files = payload(home)
         print(f"私人目录　{home}")

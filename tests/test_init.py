@@ -65,6 +65,30 @@ class SetupTests(unittest.TestCase):
             self.assertEqual(shlex.split(cmd)[-1], path)
         self.assertFalse(self.home.exists())
 
+    def test_extend_existing_without_upgrading_or_rewriting_the_base(self):
+        self.init("--extend", ok=False)
+        self.home.mkdir()
+        for sub in ("local", "review"):
+            (self.home / sub).mkdir()
+        for file in ("voice.md", "facts.md", "me.md", "context.py", "GLOBAL.md"):
+            (self.home / file).write_bytes(b"unchanged")
+        before = {p: p.read_bytes() for p in self.home.rglob("*") if p.is_file()}
+        preview = self.init("--extend")
+        self.assertIn("保留现有启动脚本", preview)
+        self.init("--extend", "--a", ok=False)
+        self.assertIn("recall.py", preview)
+        self.assertFalse((self.home / "recall.py").exists())
+        self.init("--extend", "--apply")
+        for p, raw in before.items():
+            self.assertEqual(p.read_bytes(), raw)
+        for name in ("recall.py", "review/periods.py", "review/distill.py"):
+            self.assertEqual((self.home / name).read_bytes(), (SOURCE / name).read_bytes())
+        self.assertIn("0 个", self.init("--extend", "--apply"))
+        self.assertFalse((self.home / "local/知识库").exists())
+        (self.home / "review/distill.py").write_text("custom")
+        self.init("--extend", "--apply", ok=False)
+        self.assertEqual((self.home / "review/distill.py").read_text(), "custom")
+
     def test_refuse_git_destination_before_writing(self):
         repo = self.base / "repo"
         repo.mkdir()

@@ -34,6 +34,8 @@ The command in `GLOBAL.md` reads three shared files and the current project's pa
 
 ## Optional workflows
 
+- [Brain 2.0 task recall](RECALL.md) returns dated, scoped snippets with source lines. New installs include it. For existing homes, preview with `python -I -B -X utf8 init.py --extend` and add `--apply` to create the missing helpers. This preserves your existing startup script. Older scripts may print every line of a formal page, so keep structured reference cards in `local/recall` until you have reviewed the upgrade. [Compare the three approaches](evals/recall/RESULTS.md).
+- [Daily candidate preview](review/DISTILL.md) and [weekly or monthly reports](review/PERIODS.md) support local review without automatic approval or scheduling.
 - [Obsidian vault and profile drafts](obsidian/README.md). After base setup, preview with `python -I -B -X utf8 obsidian/setup.py` from a checkout containing the extension. Add `--apply` to install it. Open only `~/brain/local/知识库` as a vault. Start with `00-首页.md`. The helper scripts search local Markdown, capture notes, and summarize a selected conversation export. The profile tool prints counts by default. Run the installed `profile_report.py --help` for formats and the optional save flag. [Synthetic evaluation results](evals/profile/RESULTS.md).
 - [Daily review](review/README.md) supports dated notes alone or, with explicit permission, all unarchived local Codex chats via desktop tools. Dates use UTC+8. The ledger records proposals and gaps. Approval and scheduling are separate assistant workflows.
 - [English-to-Chinese translation](skills/translate-longform-zh/SKILL.md) can be installed independently. Copy the skill folder to `~/.agents/skills/translate-longform-zh/` if it does not exist. Invoke `$translate-longform-zh` with an article. Codex translates and the renderer produces offline HTML and Markdown. [Nine synthetic test cases](evals/translate-longform-zh/README.md) are included.
@@ -49,6 +51,8 @@ python -I -B -X utf8 -m unittest discover -s tests -v
 python -I -B -X utf8 -m unittest discover -s review/tests -v
 node --test review/tests/collect.test.cjs
 python -I -B -X utf8 evals/quality.py
+python -I -B -X utf8 evals/recall/benchmark.py
+python -I -B -X utf8 evals/recall/benchmark.py --cases evals/recall/holdout.json
 python -I -B -X utf8 evals/profile/benchmark.py
 python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/holdout.json
 python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/validation.json

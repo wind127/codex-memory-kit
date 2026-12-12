@@ -40,3 +40,7 @@ jobs:
         run: python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/validation.json
       - name: Check the paired evaluation corpus
         run: python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/paired.json
+      - name: Compare task recall against empty and full contexts
+        run: python -I -B -X utf8 evals/recall/benchmark.py
+      - name: Verify recall on the independent bilingual set
+        run: python -I -B -X utf8 evals/recall/benchmark.py --cases evals/recall/holdout.json

@@ -1,5 +1,9 @@
 # 本机部署指南 · Local setup
 
+若需要 Brain 2.0，请先按[新版快速开始](README.md#快速开始)或[已有目录扩展步骤](RECALL.md)单独安装，检查新版启动命令和任务校验值。下方固定版本不含任务检索和周期报告。
+
+For Brain 2.0, use the [current quick start](README.en.md#quick-start) or the [extension path](RECALL.md). The pinned version below predates task recall and periodic reports.
+
 以下固定版本用于基础记忆。单独启用 [Obsidian 和会话统计](obsidian/README.md) 时，请另用包含该扩展的新版源码，核对后只运行扩展的安装命令。
 
 The pinned release below installs base memory. The optional [vault and profile tools](obsidian/README.md) require a newer checkout containing the extension. Review it separately and run only its setup command.

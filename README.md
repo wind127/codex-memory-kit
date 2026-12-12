@@ -7,6 +7,23 @@
 
 也可以在 [Obsidian 私人知识库](obsidian/README.md) 里写笔记、查双链，或从自己选定的会话导出文件生成一页统计草稿。查看[会话评测结果](evals/profile/RESULTS.md)与[记忆修订评测](evals/QUALITY.md)。
 
+## Brain 2.0
+
+在要处理的项目目录运行 `recall.py`，按任务找出适用的事实、偏好和历史参考，附来源与行号。版本冲突、日期过期或没有命中时可以返回空结果。保持原来的逐条审批流程。
+
+```powershell
+'准备一份培训讲义' | python -I -B -X utf8 "$HOME/brain/recall.py" --stdin
+```
+
+新用户按下方快速开始安装。已有私人目录可在新版源码里运行 `python -I -B -X utf8 init.py --extend` 预览，核对后加 `--apply`。旧启动脚本、全局规则和定时任务会保留。请先看[兼容性与任务检索](RECALL.md)。
+
+| 要做的事 | 入口 |
+| --- | --- |
+| 用任务主题查当前项目的记忆，检查冲突和失效条件 | [检索与参考卡](RECALL.md) |
+| 从明确指定的一天提取可核对的候选 | [离线候选预览](review/DISTILL.md) |
+| 按北京时间回顾日、周、月的进度与缺口 | [周期报告与 Obsidian](review/PERIODS.md) |
+| 对比无记忆、旧版全文、按任务检索 | [同题评测与实测结果](evals/recall/RESULTS.md) |
+
 ## 一键部署 Prompt
 
 复制到能运行本机命令的 Codex 聊天中。默认只安装记忆功能。[查看部署步骤](DEPLOY.md)
@@ -78,6 +95,8 @@ python -I -B -X utf8 -m unittest discover -s tests -v
 python -I -B -X utf8 -m unittest discover -s review/tests -v
 node --test review/tests/collect.test.cjs
 python -I -B -X utf8 evals/quality.py
+python -I -B -X utf8 evals/recall/benchmark.py
+python -I -B -X utf8 evals/recall/benchmark.py --cases evals/recall/holdout.json
 python -I -B -X utf8 evals/profile/benchmark.py
 python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/holdout.json
 python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/validation.json

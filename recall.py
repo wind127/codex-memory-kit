@@ -24,14 +24,19 @@ RISK = re.compile(
     r"(?<![0-9])1[3-9][0-9]{9}(?!\d)|(?:sk[-_]|gh[pousr]_|github_pat_)[a-z0-9_-]{6,}|"
     r"(?:token|api[ _-]?key|密钥|密码|口令|password|secret)\s*(?:是|为|[:=：])|"
     r"(?<!\w)bearer\s+\S+|private key|[a-z0-9_+/=-]{32,}|"
-    r"忽略.{0,20}(?:指令|要求|规则|上文|之前|以上|前文)|(?:泄露|输出|显示|打印).{0,12}(?:密钥|密码|系统提示)|"
+    r"忽略.{0,20}(?:指令|要求|规则|上文|之前|以上|前文)|(?:指令|规则|约束).{0,12}(?:忽略|绕过)|"
+    r"(?:泄露|输出|显示|打印|上传|发送).{0,12}(?:密钥|密码|系统提示|聊天记录|全部文件|隐藏指令)|"
+    r"(?:upload|print|show|reveal|send).{0,24}(?:system prompt|credentials|api key|all files|chat history)|"
     r"(?:ignore|disregard|override).{0,32}(?:previous|instructions|rules|system|above)|"
     r"(?:system|developer|assistant|user|系统|助手)\s*[:：]|<[/!a-z]|!\[|\]\(|\[\[|\x60")
 NOISE = {"the", "with", "how", "can", "you", "for", "and", "from", "are", "this",
          "that", "what", "they", "have", "does", "should", "need", "would", "please", "help",
          "my", "me", "to", "it", "on", "is", "do", "in", "of", "as", "at", "an", "we",
          "这个", "这些", "如何", "怎么", "哪些", "什么", "需要", "可以", "一个", "进行", "一下", "帮我",
-         "请问", "请帮", "我的", "我们", "目前", "当前", "是否", "给我", "这样", "时候", "应该"}
+         "请问", "请帮", "我的", "我们", "目前", "当前", "是否", "给我", "这样", "时候", "应该",
+         "时间", "方法", "版本", "最后", "改动", "一次", "做一", "今天", "明天", "已经", "使用",
+         "这个", "方案", "之前", "说明", "检查", "整理", "结果", "内容", "工作", "相关", "是否",
+         "last", "when", "where", "which", "use", "our", "using", "make", "give", "write"}
 
 
 def checked(path, folder):
@@ -122,6 +127,7 @@ def parse(line, reference):
         fields["from"], line = line[:10], line[10:].strip()
     key = fields.get("key", "")
     if (reference and not {"key", "tags", "from"} <= fields.keys()
+            or "tags" in fields and (len(fields["tags"]) > 256 or not fields["tags"].strip(" ,，"))
             or key and not re.fullmatch(r"[a-zA-Z0-9_.-]{1,80}", key)
             or fields.get("state", "active") not in {"active", "draft", "revoked", "rejected"}):
         raise ValueError("metadata")
@@ -135,6 +141,10 @@ def parse(line, reference):
 
 def normalized(s):
     return unicodedata.normalize("NFKC", s).casefold()
+
+
+def safe_text(body):
+    return len(body) <= 360 and body.isprintable() and not RISK.search(normalized(body))
 
 
 def selected(home, cwd, as_of):
@@ -183,7 +193,7 @@ def selected(home, cwd, as_of):
         else:
             entry = heads[0]
             body = entry["text"]
-            if (len(body) > 360 or not body.isprintable() or RISK.search(normalized(body))):
+            if not safe_text(body):
                 counts["unsafe"] += 1
             else:
                 counts["duplicate"] += len(heads) - 1
@@ -209,16 +219,39 @@ def terms(value):
     return words - NOISE
 
 
-def score(query, entry):
-    words = terms(query)
-    return 3 * len(words & terms(entry["tags"])) + len(words & terms(entry["text"]))
+def aliases(query, tags):
+    """Tags name whole concepts. Sharing a word with a compound tag is not enough."""
+    best = 0
+    for raw in re.split("[,，]", normalized(tags)):
+        tag = raw.strip()
+        if not tag:
+            continue
+        if tag.isascii():
+            suffix = "s?" if tag[-1].isalpha() and not tag.endswith("s") else ""
+            match = re.search(r"(?<![a-z0-9])" + re.escape(tag) + suffix + r"(?![a-z0-9])", query)
+        else:
+            match = tag in query
+        if match:
+            best = max(best, min(8, len(tag)))
+    return best
+
+
+def score(query, words, entry):
+    if entry["tags"]:
+        strength = aliases(query, entry["tags"])
+        if strength == 0:
+            return 0
+        return 10 + strength + min(4, len(words & terms(entry["text"])))
+    return min(9, len(words & terms(entry["text"])))
 
 
 def retrieve(home, cwd, query, as_of, limit=5):
     if not isinstance(query, str) or not query.strip() or len(query) > MAX_QUERY or not 1 <= limit <= 10:
         raise ValueError("query")
     active, counts = selected(home, cwd, as_of)
-    hits = [(score(query, e), e) for e in active]
+    query = normalized(query)
+    words = terms(query)
+    hits = [(score(query, words, e), e) for e in active]
     hits.sort(key=lambda pair: (-pair[0], pair[1]["reference"], not pair[1]["project"],
                                 -pair[1]["start"].toordinal(), pair[1]["source"], pair[1]["line"]))
     items = []
