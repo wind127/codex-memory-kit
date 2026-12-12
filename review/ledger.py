@@ -64,7 +64,7 @@ def pending():
 def clean(value, limit):
     if (not isinstance(value, str) or not value.strip() or len(value) > limit
             or re.search(r"[\x00-\x1f\x7f<>]|\]\s*\(", value)
-            or len(value.splitlines()) != 1 or SECRET.search(value)):
+            or value.splitlines() != [value] or SECRET.search(value)):
         raise ValueError("摘要格式无效或疑似含敏感信息")
     return value.strip()
 

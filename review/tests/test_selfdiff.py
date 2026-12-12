@@ -85,6 +85,7 @@ class PreviewTests(unittest.TestCase):
             {"revision": True}, {"insight_id": "private"}, {"format": "SelfDiff"},
             {"verdict": "partial"}, {"origin": "model"}, {"observation": "private"},
             {"text": "password:private"}, {"text": "private@example.com"}, {"text": "private\nclaim"},
+            {"text": "private\u2028"}, {"text": "private\u2029"},
             {"text": "private\u202e"}, {"text": " "}, {"sources": []}, {"sources": [dict(self.source, quote="private")]},
             {"sources": [dict(self.source, relation="context")]}, {"sources": [dict(self.source, version=True)]},
             {"sources": [dict(self.source, timestamp="2026-01-31T16:01:00")]},
