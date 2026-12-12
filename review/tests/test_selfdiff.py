@@ -48,6 +48,8 @@ class PreviewTests(unittest.TestCase):
         self.assertEqual(data["relations"], {"support": 1, "counter": 1, "context": 0})
         self.assertEqual(data["text"], self.item["text"])
         self.assertEqual(data["sources"], [self.source, dict(self.source, relation="counter")])
+        self.assertEqual(data["coverage"], {"conversations": 1, "utc_days": 1,
+                                            "mixed_messages": 1, "support_messages": 1})
         self.assertNotIn("items", data)
         self.assertNotIn("target", data)
 

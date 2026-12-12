@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import unicodedata
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / "proposed"
@@ -150,11 +151,20 @@ def preview_selfdiff(path, index=None):
             check_index(index, sources)
         text = clean(data["text"], 400)
         text.encode("utf-8")
-        if re.search(r"[\u0080-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]", text):
+        if any(unicodedata.category(ch) in ("Cc", "Cf") for ch in text):
             raise ValueError
     except (OSError, RuntimeError, TypeError, ValueError, OverflowError, KeyError):
         raise ValueError("无法预览。请检查 SelfDiff 复核文件、证据和敏感信息。") from None
-    return {"status": "待人工确认", "written": False, "insight_id": data["insight_id"],
+    relations = {}
+    for row in sources:
+        relations.setdefault(row["message_id"], set()).add(row["relation"])
+    coverage = {
+        "conversations": len({row["conversation_id"] for row in sources}),
+        "utc_days": len({row["timestamp"][:10] for row in sources}),
+        "mixed_messages": sum(len(roles) > 1 for roles in relations.values()),
+        "support_messages": sum("support" in roles for roles in relations.values()),
+    }
+    return {"status": "待人工确认", "written": False, "insight_id": data["insight_id"], "coverage": coverage,
             "revision": data["revision"], "text": text, "sources": sources,
             "index_checked": index is not None, "distinct_messages": len({row["message_id"] for row in sources}),
             "relations": {key: sum(row["relation"] == key for row in sources)
