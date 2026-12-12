@@ -100,6 +100,25 @@ class ProfileCase(unittest.TestCase):
             self.invoke("--apply", data=jsonl([event()]) + bad, ok=False)
         self.assertEqual(list(self.notes.iterdir()), [])
 
+    def test_ambiguous_role_and_invalid_json_constants_reject_entire_import(self):
+        for raw in [b'{"role":"assistant","role":"user"}', b'{"timestamp":NaN}']:
+            self.invoke("--apply", data=jsonl([event()]) + raw, ok=False)
+        self.assertEqual(list(self.notes.iterdir()), [])
+
+    def test_polysemy_and_mixed_language(self):
+        neutral = ["我想开源节流，衣食住行如何省钱？", "笔记本电脑的电池能回收吗？",
+                   "Where do I find my postal code?", "Ask a travel agent to resume the booking."]
+        self.assertEqual(sum(self.result([event(s, chat_id=str(i)) for i, s in
+                                         enumerate(neutral)])["topics"].values()), 0)
+        self.assertEqual(self.result([event("用Python清洗模型微调数据")])["topics"]["ai"], 1)
+        self.assertEqual(self.result([event("把Docker image的标签改一下")])["topics"]["media"], 0)
+
+    def test_large_non_secret_and_pasted_content(self):
+        text = "播客开头 " + "松" * 20000 + " 简历 " + "风" * 15000 + "去除杂音"
+        summary = self.result([event(text)])
+        self.assertEqual(summary["topics"]["career"], 0)
+        self.assertEqual(summary["topics"]["media"], 1)
+
     def test_explicit_input_and_private_apply(self):
         sample = self.root / "input.ndjson"
         data = b"\xef\xbb\xbf" + jsonl([event("阅读笔记 " + CANARY)])

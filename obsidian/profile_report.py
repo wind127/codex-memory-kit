@@ -28,28 +28,39 @@ LABELS = {
 
 # Keep these interpretable. An individual session can match multiple themes.
 RULES = {
-    "research": (r"论文|文献|学术|期刊|审稿|答辩|开题|同行评审|实验设计|对照实验|研究(?:方法|假设|设计|课题)|"
+    "research": (r"论文|文献|学术|期刊|审稿|答辩|开题|同行评审|课题|学位|投稿|引文|参考书目|"
+                 r"实验(?:设计|组|结果|方案)|(?:对照|消融|随机)实验|研究(?:方法|假设|设计|课题|样本)|"
                  r"\b(?:papers?|research|thesis|dissertations?|peer[- ]review\w*|studies|scientific study|"
-                 r"literature review|academic|citations?|bibliograph\w+|experimental design)\b"),
+                 r"literature review|academic|citations?|bibliograph\w+|experiments?|experimental design|"
+                 r"journal articles?|manuscripts?|control group|study design|meta-analysis)\b"),
     "career": (r"面试|简历|招聘|校招|求职|实习|岗位|找工作|跳槽|投递简历|"
                r"\b(?:interviews?|resumes?|jobs?|hiring|internships?|cv|recruit\w+|cover letters?)\b|résumé"),
-    "creative": (r"小说|剧本|故事|诗歌|首诗|短诗|写诗|童话|散文|主角|人物设定|情节|"
+    "creative": (r"小说|剧本|故事|诗歌|首诗|短诗|写诗|自由诗|诗句|童话|散文|主角|人物设定|情节|"
+                 r"台词|独白|悬念|篇章|寓言|"
                  r"\b(?:fiction|novels?|stor(?:y|ies)|poems?|poetry|screenplays?|prose|dialogue|"
-                 r"character arc|plot twist|fairy tales?)\b"),
+                 r"character arc|plot twist|fairy tales?|haiku|sonnets?|monologues?|stanzas?|"
+                 r"fictional|protagonist|fables?|short play)\b"),
     "code": (r"代码|程序|部署|脚本|编程|开发|软件|调试|接口|单元测试|报错|数据库|开源|"
              r"\b(?:cod(?:e|ing)|python|github|git|deploy\w*|javascript|typescript|java|html|css|sql|"
              r"debug\w*|software|docker|programming|apis?|endpoints?|unit tests?|refactor\w*|"
-             r"databases?|bug fix\w*|web apps?|web applications?|scripts?|compilers?)\b"),
+             r"databases?|bug fix\w*|web apps?|web applications?|scripts?|compilers?|"
+             r"rust|node\.js|react\.js|stack trace|runtime errors?|source code|gitlab)\b"),
     "ai": (r"人工智能|大模型|语言模型|提示词|智能体|聊天机器人|深度学习|机器学习|检索增强生成|神经网络|"
+           r"模型(?:微调|训练|推理|幻觉)|(?:翻译|生成|扩散|训练|微调)模型|分类器|向量检索|"
            r"\b(?:ai|llms?|chatgpt|claude|agents?|language models?|chatbots?|machine learning|"
-           r"deep learning|neural networks?|prompt engineering|generative models?|embeddings?|rag)\b"),
+           r"deep learning|neural networks?|prompts?|generative models?|embeddings?|rag|"
+           r"classifiers?|fine[- ]tun\w+|diffusion models?|model training|training data)\b"),
     "media": (r"视频|图表|图片|图像|海报|插画|摄影|照片|录音|音频|剪辑|字幕|动画|图标|配色|排版|"
-              r"柱状图|折线图|可视化|配音|播客|"
+              r"柱状图|折线图|可视化|配音|播客|封面|界面|版式|视觉设计|分镜|音轨|短片|"
               r"\b(?:videos?|images?|posters?|illustrat\w+|photos?|photograph\w*|audio|podcasts?|"
-              r"animations?|subtitles?|charts?|logos?|typography|icons?|infographics?|color palettes?)\b"),
-    "knowledge": (r"知识库|笔记|复盘|双链|反向链接|记忆(?:系统|管理)|日记|知识管理|卡片盒|"
+              r"animations?|subtitles?|charts?|logos?|typography|icons?|infographics?|color palettes?|"
+              r"recordings?|layouts?|type scale|ui design|user interface|soundtracks?|storyboards?|"
+              r"book covers?|graphics?|portraits?|footage|wireframes?|ui)\b"),
+    "knowledge": (r"知识库|笔记|复盘|双链|反向链接|记忆(?:系统|管理|文件|库)|日记|知识管理|卡片盒|"
+                  r"知识卡片|双向链接|个人知识|记事本|周回顾|"
                   r"\b(?:obsidian|notion|notes|knowledge bases?|knowledge management|"
-                  r"backlinks?|flashcards?|personal memory|second brain|journaling|zettelkasten)\b"),
+                  r"backlinks?|flashcards?|personal memory|second brain|journaling|zettelkasten|"
+                  r"notebooks?|note[- ]taking|retrospectives?|daily journal|memory files?|wiki)\b"),
 }
 PATTERNS = {key: re.compile(rx, re.I | re.ASCII) for key, rx in RULES.items()}
 # Common uses outside the intended topics. Exclude only the ambiguous word,
@@ -60,7 +71,7 @@ AMBIGUOUS = re.compile(
     r"\bpaper (?=sizes?|towels?|clips?|bags?|napkins?|planes?|sheets?|folding|cups?)|"
     r"\b(?:travel|real estate|insurance|secret) agents?\b|"
     r"(?<=docker )images?\b|(?<=container )images?\b|(?<=disk )images?\b|笔记本电脑|"
-    r"(?<=to )resume\b|(?<=please )resume\b", re.I | re.ASCII)
+    r"(?<=to )resume\b|(?<=please )resume\b|开源节流", re.I | re.ASCII)
 INTERNAL = re.compile(
     r"^(?:# AGENTS\.md\b|<(?:environment_context|subagent_notification|turn_aborted|"
     r"system-reminder|heartbeat|automation|task-notification|codex_internal_context|"
@@ -170,13 +181,27 @@ def summarize(records):
     }
 
 
+def strict_json(raw):
+    def reject_constant(_):
+        raise ValueError()
+
+    def unambiguous(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError()
+        return obj
+
+    return json.loads(raw.decode("utf-8-sig"), parse_constant=reject_constant,
+                      object_pairs_hook=unambiguous)
+
+
 def read_lines(stream):
     line = stream.readline(MAX_LINE + 1)
     while line:
         if len(line) > MAX_LINE:
             raise ValueError()
         if line.strip():
-            yield json.loads(line.decode("utf-8-sig"))
+            yield strict_json(line)
         line = stream.readline(MAX_LINE + 1)
 
 
@@ -185,7 +210,7 @@ def chatgpt(stream):
     raw = stream.read(MAX_DOCUMENT + 1)
     if len(raw) > MAX_DOCUMENT:
         raise ValueError()
-    chats = json.loads(raw.decode("utf-8-sig"))
+    chats = strict_json(raw)
     if not isinstance(chats, list):
         raise ValueError()
     for chat in chats:
