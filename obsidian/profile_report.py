@@ -28,15 +28,39 @@ LABELS = {
 
 # Keep these interpretable. An individual session can match multiple themes.
 RULES = {
-    "research": r"论文|文献|实验设计|\b(?:paper|research|thesis)\b",
-    "career": r"面试|简历|招聘|\b(?:interview|resume|job)\b",
-    "creative": r"小说|剧本|故事|\b(?:fiction|novel|story)\b",
-    "code": r"代码|程序|部署|脚本|编程|\b(?:code|python|github|deploy)\b",
-    "ai": r"人工智能|大模型|提示词|智能体|\b(?:ai|llm|chatgpt|agent)\b",
-    "media": r"视频|图表|图片|海报|\b(?:video|image|poster)\b",
-    "knowledge": r"知识库|笔记|复盘|\b(?:obsidian|notes|knowledge base)\b",
+    "research": (r"论文|文献|学术|期刊|审稿|答辩|开题|同行评审|实验设计|对照实验|研究(?:方法|假设|设计|课题)|"
+                 r"\b(?:papers?|research|thesis|dissertations?|peer[- ]review\w*|studies|scientific study|"
+                 r"literature review|academic|citations?|bibliograph\w+|experimental design)\b"),
+    "career": (r"面试|简历|招聘|校招|求职|实习|岗位|找工作|跳槽|投递简历|"
+               r"\b(?:interviews?|resumes?|jobs?|hiring|internships?|cv|recruit\w+|cover letters?)\b|résumé"),
+    "creative": (r"小说|剧本|故事|诗歌|首诗|短诗|写诗|童话|散文|主角|人物设定|情节|"
+                 r"\b(?:fiction|novels?|stor(?:y|ies)|poems?|poetry|screenplays?|prose|dialogue|"
+                 r"character arc|plot twist|fairy tales?)\b"),
+    "code": (r"代码|程序|部署|脚本|编程|开发|软件|调试|接口|单元测试|报错|数据库|开源|"
+             r"\b(?:cod(?:e|ing)|python|github|git|deploy\w*|javascript|typescript|java|html|css|sql|"
+             r"debug\w*|software|docker|programming|apis?|endpoints?|unit tests?|refactor\w*|"
+             r"databases?|bug fix\w*|web apps?|web applications?|scripts?|compilers?)\b"),
+    "ai": (r"人工智能|大模型|语言模型|提示词|智能体|聊天机器人|深度学习|机器学习|检索增强生成|神经网络|"
+           r"\b(?:ai|llms?|chatgpt|claude|agents?|language models?|chatbots?|machine learning|"
+           r"deep learning|neural networks?|prompt engineering|generative models?|embeddings?|rag)\b"),
+    "media": (r"视频|图表|图片|图像|海报|插画|摄影|照片|录音|音频|剪辑|字幕|动画|图标|配色|排版|"
+              r"柱状图|折线图|可视化|配音|播客|"
+              r"\b(?:videos?|images?|posters?|illustrat\w+|photos?|photograph\w*|audio|podcasts?|"
+              r"animations?|subtitles?|charts?|logos?|typography|icons?|infographics?|color palettes?)\b"),
+    "knowledge": (r"知识库|笔记|复盘|双链|反向链接|记忆(?:系统|管理)|日记|知识管理|卡片盒|"
+                  r"\b(?:obsidian|notion|notes|knowledge bases?|knowledge management|"
+                  r"backlinks?|flashcards?|personal memory|second brain|journaling|zettelkasten)\b"),
 }
 PATTERNS = {key: re.compile(rx, re.I | re.ASCII) for key, rx in RULES.items()}
+# Common uses outside the intended topics. Exclude only the ambiguous word,
+# keeping other signals in the same sentence (e.g. Docker in "Docker image").
+AMBIGUOUS = re.compile(
+    r"\b(?:dress|postal|zip|discount|area|verification|coupon|promo|qr|morse) codes?\b|"
+    r"\b(?:sheets? of |wrapping |toilet |wall|tissue )paper\b|"
+    r"\bpaper (?=sizes?|towels?|clips?|bags?|napkins?|planes?|sheets?|folding|cups?)|"
+    r"\b(?:travel|real estate|insurance|secret) agents?\b|"
+    r"(?<=docker )images?\b|(?<=container )images?\b|(?<=disk )images?\b|笔记本电脑|"
+    r"(?<=to )resume\b|(?<=please )resume\b", re.I | re.ASCII)
 INTERNAL = re.compile(
     r"^(?:# AGENTS\.md\b|<(?:environment_context|subagent_notification|turn_aborted|"
     r"system-reminder|heartbeat|automation|task-notification|codex_internal_context|"
@@ -45,7 +69,7 @@ ATTACHMENT = re.compile(
     r"\[User attached \d+ (?:images?|files?|attachments?); [^\]\n]*not included\]"
     r"|\[Image\s*#?\d+\]|<in-app-browser-context\b.*?</in-app-browser-context>", re.I | re.S)
 SECRET = re.compile(
-    r"https?://\S+|[\w.+-]+@[\w.-]+\.\w+|[A-Za-z\d+/_=-]{32,}|"
+    r"https?://\S+|(?<![\w.+-])[\w.+-]{1,64}@[\w.-]{1,255}\.\w+|[A-Za-z\d+/_=-]{32,}|"
     r"(?:passw(?:or)?d|token|api[-_]?key|密码|密钥)\s*[:：=]\s*\S+", re.I)
 
 
@@ -111,6 +135,7 @@ def summarize(records):
             continue
         if len(sample) > 450:
             sample = sample[:200] + " " + sample[-120:]
+        sample = AMBIGUOUS.sub(" ", sample)
         tags = {name for name, rx in PATTERNS.items() if rx.search(sample)}
         candidates.append((dt, (source, chat), turn, fingerprint, tags))
 
