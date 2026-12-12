@@ -7,7 +7,12 @@
 ```sh
 python -I -B -X utf8 evals/profile/benchmark.py
 python -I -B -X utf8 evals/profile/benchmark.py --json
+python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/holdout.json
+python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/validation.json
+python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/paired.json
 ```
+
+[分轮成绩和历史复跑](RESULTS.md)记录了基本请求、不同说法和上下文三组回归样本，以及一组保留到最后做前后对照的样本。每组均有 64 条请求，标签总数可能不同。持续集成以相同门槛逐组检查。
 
 退出码 0 表示全部达标，1 表示至少一项失败，2 表示用例文件、启动路径或临时目录等准备条件有误。默认视图显示分数、失败项和用例编号。`--json` 另列门槛、分项结果和每个错例漏掉或多报的标签，不回显输入。
 

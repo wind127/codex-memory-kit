@@ -22,4 +22,11 @@ __pycache__/
 /outputs/
 /evals/*/runs/
 /evals/*/cases/00/
+.obsidian/
+*.jsonl
+*.ndjson
+conversations*.json
+chat.html
+/obsidian/exports/
+**/知识库/
 *.log

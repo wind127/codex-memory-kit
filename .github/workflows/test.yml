@@ -32,3 +32,11 @@ jobs:
       - run: node --test review/tests/collect.test.cjs
       - name: Run offline quality cases
         run: python -I -B -X utf8 evals/quality.py
+      - name: Check profile topics and privacy
+        run: python -I -B -X utf8 evals/profile/benchmark.py
+      - name: Check bilingual topic regression cases
+        run: python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/holdout.json
+      - name: Check contextual topic regression cases
+        run: python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/validation.json
+      - name: Check the paired evaluation corpus
+        run: python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/paired.json

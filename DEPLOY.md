@@ -1,5 +1,9 @@
 # 本机部署指南 · Local setup
 
+以下固定版本用于基础记忆。单独启用 [Obsidian 和会话统计](obsidian/README.md) 时，请另用包含该扩展的新版源码，核对后只运行扩展的安装命令。
+
+The pinned release below installs base memory. The optional [vault and profile tools](obsidian/README.md) require a newer checkout containing the extension. Review it separately and run only its setup command.
+
 ## 简体中文
 
 请在本机部署 Codex Memory Kit，让新会话加载通用偏好和当前项目的记忆。

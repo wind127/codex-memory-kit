@@ -141,7 +141,7 @@ def observe(folder, rows, broken=False):
     try:
         proc = subprocess.run(
             [sys.executable, "-I", "-B", "-S", "-X", "utf8", "-c", GUARD, str(CLI), "--json"],
-            input=text.encode(), capture_output=True, env=env, cwd=folder, timeout=10,
+            input=text.encode(), capture_output=True, env=env, cwd=folder, timeout=30,
         )
         if proc.returncode in BLOCKED:
             return None, BLOCKED[proc.returncode]

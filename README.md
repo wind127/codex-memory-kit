@@ -5,7 +5,7 @@
 
 让 Codex 在新会话里记得你的偏好，也知道哪些做法**只适用于当前项目**。记忆是你能直接编辑的 Markdown 文件。复盘先生成修改建议，经你逐条确认才写入正式记忆。
 
-[离线评测与复跑方法](evals/QUALITY.md)覆盖离线修订复核，使用合成样例。
+也可以在 [Obsidian 私人知识库](obsidian/README.md) 里写笔记、查双链，或从自己选定的会话导出文件生成一页统计草稿。查看[会话评测结果](evals/profile/RESULTS.md)与[记忆修订评测](evals/QUALITY.md)。
 
 ## 一键部署 Prompt
 
@@ -50,7 +50,13 @@ python -I -B -X utf8 init.py --apply
 | `taste.md`、`decisions.md` | 按需查看的质量标准和决定 |
 | `inbox.md`、`proposed/` | 个人手记和待审建议，默认不进入 Git |
 
-## 两个可选功能
+## 可选功能
+
+**Obsidian 和个人档案。** 基础目录部署后，在包含 `obsidian/` 的源码目录运行以下命令预览。确认后加 `--apply`，在 Obsidian 中只打开 `~/brain/local/知识库`，从 `00-首页.md` 开始。无需插件或模型。日记、卡片和会话统计都留在知识库，启动脚本不会加载这些内容。[安装、检索与会话分析示例](obsidian/README.md)
+
+```sh
+python -I -B -X utf8 obsidian/setup.py
+```
 
 **每日复盘。** 可以只用手记，也可以明确授权 Codex 桌面工具读取本机所有未归档聊天。按北京时间处理已结束的自然日，记录建议的依据、范围、拟写入文字和编号。回复 `采纳 编号` 或 `拒绝 编号` 由助手处理。安装器不读取聊天，也不启用自动化。[手动操作与定时任务模板](review/README.md)
 
@@ -71,6 +77,11 @@ python -I -B -X utf8 init.py --apply
 python -I -B -X utf8 -m unittest discover -s tests -v
 python -I -B -X utf8 -m unittest discover -s review/tests -v
 node --test review/tests/collect.test.cjs
+python -I -B -X utf8 evals/quality.py
+python -I -B -X utf8 evals/profile/benchmark.py
+python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/holdout.json
+python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/validation.json
+python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/paired.json
 ```
 
 项目受 [Greg Isenberg 的智能体使用指南](https://x.com/gregisenberg/status/2128546860163879229) 启发。仓库仅提供独立实现和自编案例，未收录指南原文、译文或配图。项目由社区维护，与 OpenAI 无隶属关系。
