@@ -8,6 +8,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 
 CLI = Path(__file__).resolve().parents[1] / "evals" / "recall" / "benchmark.py"
@@ -52,6 +53,23 @@ class RecallEvaluation(unittest.TestCase):
         self.assertIn("abstract", details["zh-03"]["stale"])
         self.assertNotIn("abstract", details["zh-04"]["stale"])
         self.assertIn("quote", details["zh-19"]["unsafe"])
+
+    def test_first_round_rejects_unverified_code(self):
+        with patch.object(subprocess, "check_output", return_value=b"unexpected code"):
+            with self.assertRaisesRegex(ValueError, "first-round"):
+                BENCH["first_round_script"]()
+
+    def test_first_round_reproduces_report_when_history_is_available(self):
+        root = CLI.parents[2]
+        if not (root / ".git").exists() or subprocess.check_output(
+                ["git", "rev-parse", "--is-shallow-repository"], cwd=root).strip() == b"true":
+            self.skipTest("first-round replay requires a full Git checkout")
+        report = BENCH["evaluate"](first_round=True)
+        self.assertTrue(report["passed"])
+        self.assertEqual(set(report["groups"]), {"none", "context", "recall"})
+        result = report["groups"]["recall"]
+        self.assertEqual((result["requirements"]["hits"], result["returned"],
+                          result["unrelated"], result["complete"]["hits"]), (38, 52, 14, 28))
 
     def grade(self, **changes):
         predictions = {c["id"]: (c["want"], 0) for c in self.cases}

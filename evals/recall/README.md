@@ -15,7 +15,9 @@ python -I -B -X utf8 evals/recall/benchmark.py --cases evals/recall/cases.json
 python -I -B -X utf8 -m unittest discover -s tests -p test_recall_eval.py -v
 ```
 
-退出码 0 表示基线成功完成或新组通过全部门槛，1 表示新组有指标未达标，2 表示用例、临时目录或程序运行出错。`--json` 提供每题的命中顺序、缺项、多余项和风险项编号，省略题目原文和材料正文。仅跑基线时 `passed` 为 `null`。
+要复核[第一轮开发集结果](RESULTS.md)，请在完整 Git 克隆里另跑 `python -I -B -X utf8 evals/recall/benchmark.py --first-round`。这一步需要本地历史中的 `1dbcfce`，浅克隆或源码压缩包仍可运行上面的常规评测。首轮与 `--baseline` 不能同时使用。
+
+退出码 0 表示基线成功完成或检索组通过相应门槛，1 表示有指标未达标，2 表示用例、临时目录或程序运行出错。`--json` 提供每题的命中顺序、缺项、多余项和风险项编号，省略题目原文和材料正文。仅跑基线时 `passed` 为 `null`。
 
 ## 如何比较
 

@@ -62,6 +62,8 @@ python -I -B -X utf8 "$HOME/brain/recall.py" --audit
 
 新部署生成的 `GLOBAL.md` 包含查询步骤。只有把相应规则接入实际生效的全局指令后，助手才会按任务调用检索。已有全局设置不会被扩展安装器改写。新版启动命令只加载通用和匹配项目的合规普通行，不打印结构化行。查询时另行选择有关内容。
 
+旧目录运行 `--extend` 后可以直接手动查询。若希望新会话按需查询，先备份生效的全局指令。从[规则模板](templates/global-snippet.md)里只复制“涉及既往决定”这一段、查询命令和紧随其后的结果使用规则。把 `{{RECALL_COMMAND}}` 换成实际命令，例如 PowerShell 的 `python -I -B -X utf8 "$HOME/brain/recall.py" --stdin`。自定义目录请用脚本的绝对路径。将这几行并入原规则块，保留原标记、启动命令和定时任务，避免重复添加。撤回时只移除刚加入的查询规则。
+
 新发现先用[一天的候选提取](review/DISTILL.md)预览。再用[周报与月报](review/PERIODS.md)核对完成情况、重复事项和缺口。正式记忆、技能及其变更仍按[逐条确认流程](review/README.md)处理。检索与复盘脚本都不会自动采纳。
 
 评测见[方法与运行命令](evals/recall/README.md)和[对照结果](evals/recall/RESULTS.md)。

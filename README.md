@@ -26,10 +26,10 @@
 
 ## 一键部署 Prompt
 
-复制到能运行本机命令的 Codex 聊天中。默认只安装记忆功能。[查看部署步骤](DEPLOY.md)
+复制到能运行本机命令的 Codex 聊天中。[部署步骤](DEPLOY.md#简体中文)固定到已验证的 Brain 2.0 提交。新目录包含任务检索和复盘工具，已有目录只补缺失的工具。Obsidian 和定时任务另行启用。
 
 ```text
-请按 https://github.com/wind127/codex-memory-kit 的 DEPLOY.md 部署本机记忆，保留已有配置。
+请按 https://github.com/wind127/codex-memory-kit 的 DEPLOY.md 简体中文步骤部署 Brain 2.0。已有记忆目录只做兼容扩展，保留原配置和资料。
 ```
 
 ## 快速开始

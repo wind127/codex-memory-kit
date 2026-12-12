@@ -6,10 +6,10 @@ Keep shared preferences and project-specific notes in Markdown outside your code
 
 ## One-click setup prompt
 
-Paste into a Codex chat with local shell access. Only memory is installed by default. [Setup instructions](DEPLOY.md#english)
+Paste into a Codex chat with local shell access. The [setup instructions](DEPLOY.md#english) pin a tested Brain 2.0 commit. New homes include retrieval and review tools. Existing homes get only missing helpers. Vault setup and scheduling are separate.
 
 ```text
-Set up local memory using DEPLOY.md at https://github.com/wind127/codex-memory-kit and preserve existing settings.
+Follow the English instructions in DEPLOY.md at https://github.com/wind127/codex-memory-kit to install Brain 2.0. For an existing memory home, use the extension path and preserve all settings and data.
 ```
 
 ## Quick start

@@ -18,6 +18,8 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 DEFAULT = HERE / "cases.json"
+FIRST_COMMIT = "1dbcfce5dbc61c5a48004a511ec842b2f0b82143"
+FIRST_SHA256 = "a4590e7bf9d26e2bfc89959ae15b3ec9fa81dda496702014f0f288d32f3ab9df"
 PROJECTS = ("alpha", "beta", "empty")
 PAGES = ("me.md", "voice.md", "facts.md")
 SCOPED = {f"{folder}/{name}.md": name for folder in ("projects", "local/recall")
@@ -101,7 +103,22 @@ def load_cases(path):
     return data, hashlib.sha256(raw.encode()).hexdigest()
 
 
-def install(root, rows, baseline):
+def first_round_script():
+    """Read a single pinned blob from local history without changing the checkout."""
+    try:
+        data = subprocess.check_output(
+            ["git", "--no-replace-objects", "cat-file", "blob", FIRST_COMMIT + ":recall.py"],
+            cwd=ROOT, stdin=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=30,
+            env=dict(os.environ, GIT_NO_LAZY_FETCH="1", GIT_TERMINAL_PROMPT="0"),
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ValueError("first-round replay needs a full Git clone") from exc
+    if hashlib.sha256(data).hexdigest() != FIRST_SHA256:
+        raise ValueError("unexpected first-round script")
+    return data
+
+
+def install(root, rows, baseline, first_round=False):
     """Use only public scripts and synthetic pages under one new temporary root."""
     if any(os.path.lexists(p / ".git") for p in (root, *root.parents)):
         raise ValueError("temporary directory inside Git workspace")
@@ -111,7 +128,9 @@ def install(root, rows, baseline):
     if hashlib.sha256(legacy).hexdigest() != "62ff3aa1084d2409e1eed22c0c58e1743f3c0f14e49b21040fc1738049391e3e":
         raise ValueError("unexpected baseline context script")
     (home / "context.py").write_bytes(legacy)
-    if not baseline:
+    if first_round:
+        (home / "recall.py").write_bytes(first_round_script())
+    elif not baseline:
         shutil.copyfile(ROOT / "recall.py", home / "recall.py")
     key = runpy.run_path(str(home / "context.py"))["key"]
     paths, keys = {}, {}
@@ -220,41 +239,48 @@ def check(groups):
     return gates
 
 
-def evaluate(path=DEFAULT, baseline=False):
+def evaluate(path=DEFAULT, baseline=False, first_round=False):
+    if baseline and first_round:
+        raise ValueError("conflicting evaluation modes")
     data, digest = load_cases(path)
     rows = {r["id"]: r for r in data["rows"]}
     cases = data["cases"]
     as_of = date.fromisoformat(data["as_of"])
     with TemporaryDirectory() as folder:
-        home, paths, keys, locations = install(Path(folder).resolve(), rows.values(), baseline)
+        home, paths, keys, locations = install(Path(folder).resolve(), rows.values(), baseline, first_round)
         old = {p: original(home, cwd, keys[p], rows.values()) for p, cwd in paths.items()}
         groups = {
             "none": score(cases, rows, {c["id"]: ([], 0) for c in cases}),
             "context": score(cases, rows, {c["id"]: (old[c["project"]], 0) for c in cases}),
         }
         if not baseline:
-            shutil.copyfile(ROOT / "context.py", home / "context.py")
+            if not first_round:
+                shutil.copyfile(ROOT / "context.py", home / "context.py")
             helpers = runpy.run_path(str(home / "recall.py"))
             retrieve = helpers["retrieve"]
-            read_page = runpy.run_path(str(home / "context.py"))["read_page"]
-            raw = {r["text"]: r["id"] for r in rows.values()}
             startup = {}
-            for project, key in keys.items():
-                startup[project] = [raw[line] for page in (*PAGES, f"projects/{key}.md")
-                                    for line in read_page(home / page, optional=True, helpers=helpers,
-                                                          today=as_of).splitlines() if line]
+            if not first_round:
+                read_page = runpy.run_path(str(home / "context.py"))["read_page"]
+                raw = {r["text"]: r["id"] for r in rows.values()}
+                for project, key in keys.items():
+                    startup[project] = [raw[line] for page in (*PAGES, f"projects/{key}.md")
+                                        for line in read_page(home / page, optional=True, helpers=helpers,
+                                                              today=as_of).splitlines() if line]
             bodies = {body(r["text"]): r["id"] for r in rows.values()}
             predictions, combined = {}, {}
             for case in cases:
                 result = retrieve(home, paths[case["project"]], case["query"], as_of, limit=LIMIT)
                 found, invalid = observed(result["items"], bodies, locations)
                 predictions[case["id"]] = found, invalid
-                both = dict.fromkeys(startup[case["project"]] + found)
-                combined[case["id"]] = list(both), invalid
+                if not first_round:
+                    both = dict.fromkeys(startup[case["project"]] + found)
+                    combined[case["id"]] = list(both), invalid
             groups["recall"] = score(cases, rows, predictions)
-            groups["combined"] = score(cases, rows, combined)
+            if not first_round:
+                groups["combined"] = score(cases, rows, combined)
     gates = {} if baseline else check(groups)
     return dict(as_of=str(as_of), samples=len(cases), rows=len(rows), limit=LIMIT,
+                first_round_commit=FIRST_COMMIT if first_round else None,
                 sha256=digest, thresholds=THRESHOLDS, gates=gates, groups=groups,
                 passed=None if baseline else all(gates.values()))
 
@@ -262,6 +288,8 @@ def evaluate(path=DEFAULT, baseline=False):
 def human(report):
     state = {None: "BASELINE", True: "PASS", False: "FAIL"}[report["passed"]]
     print(f"{state} ({report['samples']} tasks, as of {report['as_of']})")
+    if report["first_round_commit"]:
+        print("First-round recall", report["first_round_commit"])
     print("Cases SHA-256", report["sha256"])
     print(f"{'Metric':<26}", *(f"{name:>15}" for name in report["groups"]))
     for name in (*KINDS, "requirements", "complete", "false_alarms", "restatements",
@@ -289,13 +317,19 @@ def human(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cases", type=Path, default=DEFAULT, help="Synthetic suite in JSON")
-    parser.add_argument("--baseline", action="store_true", help="Run only none and context")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--baseline", action="store_true", help="Run only none and context")
+    mode.add_argument("--first-round", action="store_true",
+                      help="Replay the original query-only retriever from a full Git clone")
     parser.add_argument("--json", action="store_true", help="Include per-task results")
     args = parser.parse_args()
     try:
-        report = evaluate(args.cases, args.baseline)
+        report = evaluate(args.cases, args.baseline, args.first_round)
     except (OSError, ValueError, KeyError, TypeError, RecursionError, subprocess.SubprocessError):
-        print('{"passed":false,"error":"setup"}' if args.json else "FAIL (check suite, scripts and temporary directory)")
+        hint = "check suite, scripts and temporary directory"
+        if args.first_round:
+            hint += ", and use a full Git clone with the pinned commit"
+        print('{"passed":false,"error":"setup"}' if args.json else f"FAIL ({hint})")
         return 2
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
