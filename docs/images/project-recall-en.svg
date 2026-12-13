@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="408" viewBox="0 0 960 408" role="img" aria-labelledby="title desc">
+<title id="title">When is the submission deadline?</title>
+<desc id="desc">Synthetic recall test. Alpha closes at noon on April 2. Beta closes on the evening of May 9.</desc>
+<rect width="960" height="408" fill="#0B3837"/>
+<g font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', sans-serif">
+<path d="M52 67 L67 82" stroke="#DAF8E6" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<circle cx="44" cy="58" r="16" fill="none" stroke="#DAF8E6" stroke-width="5"/>
+<text x="90" y="75" font-size="36" font-weight="700" fill="#FFFFFF" text-anchor="start">When is the submission deadline?</text>
+<text x="916" y="72" font-size="22" font-weight="600" fill="#A7D8CD" text-anchor="end" font-family="Consolas, 'SFMono-Regular', 'Liberation Mono', monospace">SAMPLE</text>
+<rect x="36" y="125" width="436" height="247" rx="14" fill="#FAFCF9"/>
+<rect x="113" y="112" width="14" height="32" rx="7" fill="#739E93"/>
+<rect x="381" y="112" width="14" height="32" rx="7" fill="#739E93"/>
+<rect x="58" y="163" width="392" height="55" rx="6" fill="#E7FBAD"/>
+<text x="254" y="201" font-size="30" font-weight="700" fill="#113E3B" text-anchor="middle" font-family="Consolas, 'SFMono-Regular', 'Liberation Mono', monospace" letter-spacing="2">PROJECT ALPHA</text>
+<text x="73" y="289" font-size="47" font-weight="700" fill="#0B3837" text-anchor="start">Apr 2</text>
+<text x="429" y="289" font-size="32" font-weight="500" fill="#225853" text-anchor="end">Noon</text>
+<text x="254" y="342" font-size="26" font-weight="500" fill="#38665F" text-anchor="middle" font-family="Consolas, 'SFMono-Regular', 'Liberation Mono', monospace">projects/alpha.md:2</text>
+<rect x="488" y="125" width="436" height="247" rx="14" fill="#FAFCF9"/>
+<rect x="565" y="112" width="14" height="32" rx="7" fill="#739E93"/>
+<rect x="833" y="112" width="14" height="32" rx="7" fill="#739E93"/>
+<rect x="510" y="163" width="392" height="55" rx="6" fill="#FDD5B3"/>
+<text x="706" y="201" font-size="30" font-weight="700" fill="#113E3B" text-anchor="middle" font-family="Consolas, 'SFMono-Regular', 'Liberation Mono', monospace" letter-spacing="2">PROJECT BETA</text>
+<text x="525" y="289" font-size="47" font-weight="700" fill="#0B3837" text-anchor="start">May 9</text>
+<text x="881" y="289" font-size="32" font-weight="500" fill="#225853" text-anchor="end">Evening</text>
+<text x="706" y="342" font-size="26" font-weight="500" fill="#38665F" text-anchor="middle" font-family="Consolas, 'SFMono-Regular', 'Liberation Mono', monospace">projects/beta.md:1</text>
+</g>
+</svg>

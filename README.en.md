@@ -1,8 +1,12 @@
 # Codex Memory Kit
 
-[简体中文](README.md) · [License](LICENSE)
+[简体中文](README.md) · [Setup prompt](#one-click-setup-prompt) · [Manual setup](#quick-start) · [Existing installations](RECALL.md) · [MIT](LICENSE)
 
-Keep shared preferences and project-specific notes in Markdown outside your code repositories. Codex reads one project page at a time. An optional review workflow proposes changes for you to accept or reject individually.
+**Keep your writing preferences across Codex sessions without carrying one project's deadlines into the next.** Store shared preferences and project notes in local Markdown. At startup Codex reads three shared files and one matching project page. You decide which proposed changes to keep.
+
+[![One question, two exhibitions. Alpha closes at noon on April 2. Beta closes on the evening of May 9. Each result points to its own project note.](docs/images/project-recall-en.svg)](evals/recall/cases.json)
+
+The [synthetic test](evals/recall/cases.json) asks the same question in two project directories. `recall.py` returns each exhibition's own deadline with a file and line number. The diagram translates the Chinese samples and uses short project names in place of the generated keys. [See the evaluation](evals/recall/RESULTS.md).
 
 ## One-click setup prompt
 
@@ -30,7 +34,7 @@ This only previews the files. Run the same command with `--apply` to initialize 
 2. Review the generated `GLOBAL.md` and merge its marked section into your active [global Codex instructions](https://developers.openai.com/codex/guides/agents-md). Keep any existing rules.
 3. Open a new Codex session in a project. Ask it to recall your preference and show the project key. Store project-only guidance in the private `projects/<key>.md`. Verify from another repository that the page is no longer loaded.
 
-The command in `GLOBAL.md` reads three shared files and the current project's page. Run it with `--key` to print just the key. Git worktrees share a key. Outside Git, each directory has its own key.
+Run the command in `GLOBAL.md` with `--key` to print just the key. Git worktrees share a key. Outside Git, each directory has its own key.
 
 ## Optional workflows
 
