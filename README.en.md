@@ -12,11 +12,17 @@ In this [synthetic test](evals/recall/cases.json), `recall.py` finds a different
 
 ## One-click setup prompt
 
-Paste this into Codex with local shell access. The [guide](DEPLOY.md#english) pins a tested commit. It connects new installations to Codex and adds only missing tools to existing installations. Chat review and scheduling stay off.
+Paste into Codex with local shell access. You need Git and Python 3.10+. No extra API key is required.
 
 ```text
-Set up Brain 2.0 per https://github.com/wind127/codex-memory-kit/blob/main/DEPLOY.md in English. Preserve data and settings. Verify the project key and recall audit.
+Follow “Connect this project” in https://github.com/wind127/codex-memory-kit README.en.md. Ask only for missing inputs and verify setup.
 ```
+
+### Connect this project
+
+1. Identify the active memory directory and global instructions. Follow the [pinned setup guide](DEPLOY.md#english) and preview the changes. For a new installation, back up the rules and merge the marked block from `GLOBAL.md` once. Extend an existing installation with missing helpers only. Ask before resolving conflicts or restoring missing rules.
+2. From the original project, run the installed `context.py --key` and `recall.py --audit`. Check the active instructions, report the directory and project key, and explain how to resume. Ask for the project key in a new Codex session there to confirm it matches.
+3. Save preferences only after approval of their wording and scope. Text loaded into Codex may reach its model provider. Skip chat scans, uploads of the memory folder, extra skills and scheduled jobs.
 
 ## Quick start
 
