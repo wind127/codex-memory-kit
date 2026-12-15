@@ -1,26 +1,28 @@
 # Codex Memory Kit
 
-[简体中文](README.md) · [Setup prompt](#one-click-setup-prompt) · [Manual setup](#quick-start) · [Existing installations](RECALL.md) · [MIT](LICENSE)
+**Keep “start with the answer” across Codex sessions. Keep each deadline in its own project.**
 
-**Keep your writing preferences across Codex sessions without carrying one project's deadlines into the next.** Store shared preferences and project notes in local Markdown. At startup Codex reads three shared files and one matching project page. You decide which proposed changes to keep.
+If you switch between projects, save shared preferences once and keep project notes in separate Markdown files on your machine. On startup, Codex reads three shared files and the page for the current project. You choose which proposed edits to keep.
+
+[One-click setup](#one-click-setup-prompt) · [Manual setup](#quick-start) · [Existing installations](RECALL.md) · [简体中文](README.md)
 
 [![One question, two exhibitions. Alpha closes at noon on April 2. Beta closes on the evening of May 9. Each result points to its own project note.](docs/images/project-recall-en.svg)](evals/recall/cases.json)
 
-The [synthetic test](evals/recall/cases.json) asks the same question in two project directories. `recall.py` returns each exhibition's own deadline with a file and line number. The diagram translates the Chinese samples and uses short project names in place of the generated keys. [See the evaluation](evals/recall/RESULTS.md).
+In this [synthetic test](evals/recall/cases.json), `recall.py` finds a different deadline in each directory and cites the exact line. The diagram translates the Chinese examples and uses short names for project keys. [See the evaluation](evals/recall/RESULTS.md).
 
 ## One-click setup prompt
 
-Paste into a Codex chat with local shell access. The [setup instructions](DEPLOY.md#english) pin a tested Brain 2.0 commit. New homes include retrieval and review tools. Existing homes get only missing helpers. Vault setup and scheduling are separate.
+Paste this into Codex with local shell access. The [guide](DEPLOY.md#english) pins a tested commit. It connects new installations to Codex and adds only missing tools to existing installations. Chat review and scheduling stay off.
 
 ```text
-Follow the English instructions in DEPLOY.md at https://github.com/wind127/codex-memory-kit to install Brain 2.0. For an existing memory home, use the extension path and preserve all settings and data.
+Set up Brain 2.0 per https://github.com/wind127/codex-memory-kit/blob/main/DEPLOY.md in English. Preserve data and settings. Verify the project key and recall audit.
 ```
 
 ## Quick start
 
-Follow these steps for manual setup.
+Manual setup needs Git and Python 3.10+. No extra Python packages are required. Substitute `python3` if needed.
 
-Use Python 3.10+ and Git. No Python packages are required. Substitute `python3` if needed.
+**Preview the files** for the private directory at `~/brain`.
 
 ```sh
 git clone https://github.com/wind127/codex-memory-kit.git
@@ -28,7 +30,13 @@ cd codex-memory-kit
 python -I -B -X utf8 init.py
 ```
 
-This only previews the files. Run the same command with `--apply` to initialize `~/brain`. To choose another empty directory outside Git, add `--home "<absolute path>"` to both commands.
+**Check the path, then create the directory.** For an existing installation, follow the [upgrade instructions](RECALL.md). To use another empty folder outside Git, add `--home "<absolute path>"` to both installer commands.
+
+```sh
+python -I -B -X utf8 init.py --apply
+```
+
+### Connect Codex
 
 1. Add a dated preference to the private `voice.md`. Template headings and prompts are in Chinese. Write your notes in any language.
 2. Review the generated `GLOBAL.md` and merge its marked section into your active [global Codex instructions](https://developers.openai.com/codex/guides/agents-md). Keep any existing rules.
@@ -47,6 +55,8 @@ Run the command in `GLOBAL.md` with `--key` to print just the key. Git worktrees
 The installer does not alter Codex settings, read chats, install skills or schedule jobs. Memory is plaintext and project selection is not an access control. Text passed to Codex may reach your model provider. Never push your private directory to GitHub. To disable the integration, pause any scheduled review, remove the marked section from your global instructions and move the optional skill out of the skills folder.
 
 ## Tests
+
+[MIT](LICENSE) · [Privacy](SECURITY.md)
 
 Use Python, Git and Node.js 22. These tests run without a model or personal data.
 

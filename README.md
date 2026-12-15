@@ -1,29 +1,28 @@
 # Codex Memory Kit
 
-[![Tests](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml/badge.svg)](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml)
-[English quick start](README.en.md) · [复盘与审批](review/README.md) · [翻译技能](skills/translate-longform-zh/SKILL.md) · [MIT](LICENSE)
+**让 Codex 记住「先给结论」，也分得清两场展览的截稿日。**
 
-**每次开新对话都要重讲习惯，换个项目又怕沿用上一个项目的约定？** 把通用偏好和项目笔记分开写在本机的 Markdown 里。Codex 启动时读通用文件和当前项目对应的一页，复盘提出的改动由你逐条决定是否写入。
+同时用 Codex 跟进几个项目时，把回复习惯写进本机的通用偏好，把各自的截止日期写进项目笔记。新会话只加载通用文件和当前项目那一页，复盘建议由你逐条批准。
 
-[部署提示词](#一键部署-prompt) · [手动安装](#快速开始) · [已有目录如何升级](RECALL.md) · [隐私说明](SECURITY.md)
+[一键部署](#一键部署-prompt) · [手动安装](#快速开始) · [升级旧目录](RECALL.md) · [English](README.en.md)
 
-[![同一句征稿查询在两个示例项目中分别返回四月二日中午和五月九日傍晚，并标明出处。](docs/images/project-recall.svg)](evals/recall/cases.json)
+[![同一句征稿查询在两个示例项目中分别返回四月二日中午和五月九日傍晚，并标明出处](docs/images/project-recall.svg)](evals/recall/cases.json)
 
-图中用[两场虚构展览](evals/recall/cases.json)做测试。在两个项目里输入同一句话，`recall.py` 分别取回各自的征稿记录，附文件和行号。图中的项目名是示例代号，实际文件名使用项目键。[查看同题评测](evals/recall/RESULTS.md)
+在[两场虚构展览](evals/recall/cases.json)里问同一个问题，`recall.py` 会连同日期一起给出来源文件和行号。图中用 Alpha 和 Beta 代替真实项目键。[查看评测](evals/recall/RESULTS.md)
 
 ## 一键部署 Prompt
 
-复制到能运行本机命令的 Codex 聊天中。[部署步骤](DEPLOY.md#简体中文)固定到已验证的 Brain 2.0 提交。新目录包含任务检索和复盘工具，已有目录只补缺失的工具。Obsidian 和定时任务另行启用。
+复制给能操作本机终端的 Codex。[部署指南](DEPLOY.md#简体中文)固定了 Brain 2.0 的提交版本。新安装会接入全局指令，旧目录只补缺失工具。不会读取聊天或启用定时任务。
 
 ```text
-请按 https://github.com/wind127/codex-memory-kit 的 DEPLOY.md 简体中文步骤部署 Brain 2.0。已有记忆目录只做兼容扩展，保留原配置和资料。
+按 https://github.com/wind127/codex-memory-kit/blob/main/DEPLOY.md 部署 Brain 2.0，保留原配置和资料，核验项目键与检索工具。
 ```
 
 ## 快速开始
 
-想手动部署，可以按以下步骤操作。
+手动安装需要 Git 和 Python 3.10+，无需安装 Python 包。若系统命令为 `python3`，请替换下文的 `python`。
 
-需要 Python 3.10+，无需安装 Python 包。Git 项目还需本机有 Git。若系统命令为 `python3`，请替换下文的 `python`。
+**先预览**将要写入 `~/brain` 的文件。
 
 ```sh
 git clone https://github.com/wind127/codex-memory-kit.git
@@ -31,13 +30,11 @@ cd codex-memory-kit
 python -I -B -X utf8 init.py
 ```
 
-**到这里仅预览。** 确认输出路径后运行以下命令，创建独立的私有目录 `~/brain`。
+**确认路径后再创建**私有目录。已有 Memory Kit 请改用[兼容扩展](RECALL.md)。要另选空目录，请给两条安装器命令都加 `--home "<其他空目录的绝对路径>"`。目录须在 Git 工作区外。
 
 ```sh
 python -I -B -X utf8 init.py --apply
 ```
-
-已有同名非空目录时，给两条命令都加 `--home "<其他空目录的绝对路径>"`。安装器拒绝写入开源仓库或现有 Git 工作区，不会覆盖旧资料。
 
 ### 让记忆生效
 
@@ -73,6 +70,8 @@ python -I -B -X utf8 init.py --apply
 
 ## 可选功能
 
+[复盘与审批](review/README.md) · [翻译技能](skills/translate-longform-zh/SKILL.md) · [隐私说明](SECURITY.md)
+
 **Obsidian 和个人档案。** 基础目录部署后，在包含 `obsidian/` 的源码目录运行以下命令预览。确认后加 `--apply`，在 Obsidian 中只打开 `~/brain/local/知识库`，从 `00-首页.md` 开始。无需插件或模型。日记、卡片和会话统计都留在知识库，启动脚本不会加载这些内容。[安装与检索](obsidian/README.md) · [会话评测结果](evals/profile/RESULTS.md)
 
 ```sh
@@ -91,6 +90,8 @@ python -I -B -X utf8 obsidian/setup.py
 - 停用时先暂停定时任务，再从全局指令移除 `codex-memory-kit:start` 至 `codex-memory-kit:end`（含标记）。技能可单独移出技能目录。无需删除私有资料。
 
 ## 开发与测试
+
+[![Tests](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml/badge.svg)](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml) [MIT](LICENSE)
 
 离线测试只用临时文件和模拟聊天。运行全部测试需要 Git、Python 和 Node.js 22。测试不调用模型，也不代表译文质量评分。提交改动时请附可复现的虚构案例。
 
