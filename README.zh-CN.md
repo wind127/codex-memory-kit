@@ -1,8 +1,10 @@
 # Codex Memory Kit
 
+[English](README.md) · **简体中文** · [一键部署](#一键部署-prompt) · [手动安装](#快速开始) · [升级旧目录](RECALL.md)
+
 **让 Codex 记住「先给结论」，也分得清两场展览的截稿日。**
 
-[English](README.md) · [一键部署](#一键部署-prompt) · [手动安装](#快速开始) · [升级旧目录](RECALL.md)
+[![本地优先](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square)](#隐私升级和撤回) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3265bc?style=flat-square)](#快速开始) [![MIT](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![Tests](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml/badge.svg)](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml)
 
 同时用 Codex 跟进几个项目时，把回复习惯写进本机的通用偏好，把各自的截止日期写进项目笔记。新会话只加载通用文件和当前项目那一页，复盘建议由你逐条批准。
 
@@ -97,8 +99,6 @@ python -I -B -X utf8 obsidian/setup.py
 
 ## 开发与测试
 
-[![Tests](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml/badge.svg)](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml) [MIT](LICENSE)
-
 离线测试只用临时文件和模拟聊天。运行全部测试需要 Git、Python 和 Node.js 22。测试不调用模型，也不代表译文质量评分。提交改动时请附可复现的虚构案例。
 
 ```sh
@@ -114,4 +114,4 @@ python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/validation
 python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/paired.json
 ```
 
-项目受 [Greg Isenberg 的智能体使用指南](https://x.com/gregisenberg/status/2128546860163879229) 启发。仓库仅提供独立实现和自编案例，未收录指南原文、译文或配图。项目由社区维护，与 OpenAI 无隶属关系。
+项目受 [Greg Isenberg 的智能体使用指南](https://x.com/gregisenberg/status/2128546860163879229) 启发。仓库仅提供独立实现和自编案例，未收录指南原文、译文或配图。项目由社区维护，与 OpenAI 无隶属关系。[MIT](LICENSE)

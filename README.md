@@ -1,18 +1,20 @@
 # Codex Memory Kit
 
+**English** · [简体中文](README.zh-CN.md) · [One-click setup](#one-click-setup-prompt) · [Manual setup](#quick-start) · [Brain 2.0](#brain-20) · [Existing installations](RECALL.md)
+
 **Keep “start with the answer” across Codex sessions. Keep each deadline in its own project.**
 
-[简体中文](README.zh-CN.md) · [One-click setup](#one-click-setup-prompt) · [Manual setup](#quick-start) · [Existing installations](RECALL.md)
+[![Local-first](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square)](#privacy-upgrades-and-uninstall) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3265bc?style=flat-square)](#quick-start) [![MIT](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![Tests](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml/badge.svg)](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml)
 
-If you switch between projects, save shared preferences once and keep project notes in separate Markdown files on your machine. On startup, Codex reads three shared files and the page for the current project. You choose which proposed edits to keep.
+If you switch between projects, save shared preferences once and keep project notes in separate Markdown files on your machine. On startup, Codex loads only your shared files and the single page for the active project. You review and approve every proposed edit.
 
 [![One question, two exhibitions. Alpha closes at noon on April 2. Beta closes on the evening of May 9. Each result points to its own project note.](docs/images/project-recall-en.svg)](evals/recall/cases.json)
 
-In this [synthetic test](evals/recall/cases.json), `recall.py` finds a different deadline in each directory and cites the exact line. The diagram translates the Chinese examples and uses short names for project keys. [See the evaluation](evals/recall/RESULTS.md).
+In this [synthetic test](evals/recall/cases.json), `recall.py` finds a different deadline in each directory and cites the exact file and line. The diagram translates the Chinese examples and uses short names for project keys. [See the evaluation](evals/recall/RESULTS.md).
 
 ## One-click setup prompt
 
-Paste into Codex with local shell access. You need Git and Python 3.10+. No extra API key is required.
+Paste into Codex with local shell access. Requires Git and Python 3.10+. No extra API key needed.
 
 ```text
 Follow “Connect this project” in https://github.com/wind127/codex-memory-kit README.md. Ask only for missing inputs and verify setup.
@@ -20,17 +22,17 @@ Follow “Connect this project” in https://github.com/wind127/codex-memory-kit
 
 ### Connect this project
 
-1. Identify the active memory directory and global instructions. Follow the [pinned setup guide](DEPLOY.md#english) and preview the changes. For a new installation, back up the rules and merge the marked block from `GLOBAL.md` once. Extend an existing installation with missing helpers only. Ask before resolving conflicts or restoring missing rules.
-2. From the original project, run the installed `context.py --key` and `recall.py --audit`. Check the active instructions, report the directory and project key, and explain how to resume. Ask for the project key in a new Codex session there to confirm it matches.
-3. Save preferences only after approval of their wording and scope. Text loaded into Codex may reach its model provider. Skip chat scans, uploads of the memory folder, extra skills and scheduled jobs.
+1. Identify the active memory directory and global instructions. Follow the [pinned setup guide](DEPLOY.md#english) and preview changes first. For a new installation, back up existing rules and merge the marked block from `GLOBAL.md` once. Extend an existing installation with missing helpers only; ask before resolving conflicts.
+2. From the target project, run `context.py --key` and `recall.py --audit`. Confirm the active instructions, report the directory and project key, and verify in a new Codex session that the project key matches.
+3. Save preferences only after explicit approval of wording and scope. Text loaded into Codex may reach its model provider. Skip chat scans, uploads, extra skills and scheduled jobs during setup.
 
-<a name="快速开始"></a>
+<a id="快速开始"></a>
 
 ## Quick start
 
-Manual setup needs Git and Python 3.10+. No extra Python packages are required. Substitute `python3` if needed.
+Manual setup needs Git and Python 3.10+ (stdlib only; substitute `python3` if needed).
 
-**Preview the files** for the private directory at `~/brain`.
+**Preview the files** for the private directory at `~/brain`:
 
 ```sh
 git clone https://github.com/wind127/codex-memory-kit.git
@@ -38,7 +40,7 @@ cd codex-memory-kit
 python -I -B -X utf8 init.py
 ```
 
-**Check the path, then create the directory.** For an existing installation, follow the [upgrade instructions](RECALL.md). To use another empty folder outside Git, add `--home "<absolute path>"` to both installer commands.
+**Verify the path, then create it.** For an existing directory, follow the [upgrade guide](RECALL.md). To pick another empty folder outside Git, add `--home "<absolute path>"` to both commands.
 
 ```sh
 python -I -B -X utf8 init.py --apply
@@ -46,27 +48,50 @@ python -I -B -X utf8 init.py --apply
 
 ### Connect Codex
 
-1. Add a dated preference to the private `voice.md`. Template headings and prompts are in Chinese. Write your notes in any language.
-2. Review the generated `GLOBAL.md` and merge its marked section into your active [global Codex instructions](https://developers.openai.com/codex/guides/agents-md). Keep any existing rules.
-3. Open a new Codex session in a project. Ask it to recall your preference and show the project key. Store project-only guidance in the private `projects/<key>.md`. Verify from another repository that the page is no longer loaded.
+1. Add a dated preference to `voice.md` (template headings are in Chinese; write notes in any language).
+2. Inspect the generated `GLOBAL.md` and merge its marked block into your active [global Codex instructions](https://developers.openai.com/codex/guides/agents-md) (`~/.codex/AGENTS.md` by default), preserving existing rules.
+3. Open a new Codex session in a project and ask for your preference and project key. Save a project-only rule to `projects/<key>.md`, then open another repository to verify it is not loaded there.
 
-Run the command in `GLOBAL.md` with `--key` to print just the key. Git worktrees share a key. Outside Git, each directory has its own key.
+| File in private folder | Purpose |
+| --- | --- |
+| `me.md`, `voice.md`, `facts.md` | Shared working habits, style preferences and confirmed facts loaded every session |
+| `projects/<key>.md` | Loaded only when inside the matching project (Git worktrees share a key) |
+| `taste.md`, `decisions.md` | Quality bars and architectural decisions loaded on demand |
+| `inbox.md`, `proposed/` | Personal scratch notes and pending review proposals (never committed) |
+
+## Brain 2.0
+
+Run `recall.py` inside a project to retrieve task-scoped facts, preferences and references with source files and line numbers. Conflicts, expired dates or missing matches can intentionally return empty results.
+
+```powershell
+'Prepare a training deck' | python -I -B -X utf8 "$HOME/brain/recall.py" --stdin
+```
+
+New installs include Brain 2.0 automatically. On existing folders, preview with `python -I -B -X utf8 init.py --extend`, then add `--apply` to add missing helpers while preserving your startup script and rules.
+
+| Task | Entry point |
+| --- | --- |
+| Query task-scoped project memory with conflict and expiry checks | [Task recall & cards](RECALL.md) |
+| Extract reviewable candidates from a chosen day | [Offline candidate preview](review/DISTILL.md) |
+| Review daily, weekly and monthly progress (UTC+8) | [Period reports & Obsidian](review/PERIODS.md) |
+| Compare no-memory, full-page load and task-scoped recall | [Benchmark & results](evals/recall/RESULTS.md) |
 
 ## Optional workflows
 
-- [Brain 2.0 task recall](RECALL.md) returns dated, scoped snippets with source lines. New installs include it. For existing homes, preview with `python -I -B -X utf8 init.py --extend` and add `--apply` to create the missing helpers. This preserves your existing startup script. Older scripts may print every line of a formal page, so keep structured reference cards in `local/recall` until you have reviewed the upgrade. [Compare the three approaches](evals/recall/RESULTS.md).
-- [Daily candidate preview](review/DISTILL.md) and [weekly or monthly reports](review/PERIODS.md) support local review without automatic approval or scheduling.
-- [Obsidian vault and profile drafts](obsidian/README.md). After base setup, preview with `python -I -B -X utf8 obsidian/setup.py` from a checkout containing the extension. Add `--apply` to install it. Open only `~/brain/local/知识库` as a vault. Start with `00-首页.md`. The helper scripts search local Markdown, capture notes, and summarize a selected conversation export. The profile tool prints counts by default. Run the installed `profile_report.py --help` for formats and the optional save flag. [Synthetic evaluation results](evals/profile/RESULTS.md).
-- [Daily review](review/README.md) supports dated notes alone or, with explicit permission, all unarchived local Codex chats via desktop tools. Dates use UTC+8. The ledger records proposals and gaps. Approval and scheduling are separate assistant workflows.
-- [English-to-Chinese translation](skills/translate-longform-zh/SKILL.md) can be installed independently. Copy the skill folder to `~/.agents/skills/translate-longform-zh/` if it does not exist. Invoke `$translate-longform-zh` with an article. Codex translates and the renderer produces offline HTML and Markdown. [Nine synthetic test cases](evals/translate-longform-zh/README.md) are included.
+- **Obsidian vault and profile drafts** ([guide](obsidian/README.md) · [eval](evals/profile/RESULTS.md)) — Preview with `python -I -B -X utf8 obsidian/setup.py`, then `--apply`. Open only `~/brain/local/知识库` as a vault (`00-首页.md`). No plugins or models required.
+- **Daily review** ([guide](review/README.md) · [eval](evals/QUALITY.md)) — Works with dated notes alone or, with explicit permission, unarchived local Codex chats via desktop tools. Every proposal gets an ID you explicitly accept or reject.
+- **English-to-Chinese long-form translation skill** ([SKILL.md](skills/translate-longform-zh/SKILL.md) · [9 synthetic tests](evals/translate-longform-zh/README.md)) — Copy to `~/.agents/skills/translate-longform-zh/` and invoke `$translate-longform-zh` to produce verified offline HTML and Markdown.
 
-The installer does not alter Codex settings, read chats, install skills or schedule jobs. Memory is plaintext and project selection is not an access control. Text passed to Codex may reach your model provider. Never push your private directory to GitHub. To disable the integration, pause any scheduled review, remove the marked section from your global instructions and move the optional skill out of the skills folder.
+## Privacy, upgrades and uninstall
+
+- Memory files are plaintext; project keys organize context and are not access controls. Never store secrets or push the private folder to GitHub ([SECURITY.md](SECURITY.md)).
+- For local version history, run `git init` inside the private folder with no remote and commit only reviewed files.
+- Updating this repository never overwrites your private copy—back up and diff scripts before upgrading.
+- To disable, pause any scheduled review, remove the `codex-memory-kit:start`..`codex-memory-kit:end` block from your global instructions, and move out optional skills. Your notes remain intact.
 
 ## Tests
 
-[MIT](LICENSE) · [Privacy](SECURITY.md)
-
-Use Python, Git and Node.js 22. These tests run without a model or personal data.
+Requires Python, Git and Node.js 22. All tests run offline without models or personal data.
 
 ```sh
 python -I -B -X utf8 -m unittest discover -s tests -v
@@ -80,3 +105,5 @@ python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/holdout.js
 python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/validation.json
 python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/paired.json
 ```
+
+[MIT license](LICENSE) · [Privacy](SECURITY.md). Independently maintained; not affiliated with OpenAI.
