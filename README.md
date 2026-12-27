@@ -2,23 +2,23 @@
 
 **English** · [简体中文](README.zh-CN.md) · [One-click setup](#one-click-setup-prompt) · [Manual setup](#quick-start) · [Brain 2.0](#brain-20) · [Existing installations](RECALL.md)
 
-**Keep “start with the answer” across Codex sessions. Keep each deadline in its own project.**
+**Ask Codex “When do submissions close?” in two projects. Get the right deadline in each.**
 
-[![Local-first](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square)](#privacy-upgrades-and-uninstall) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3265bc?style=flat-square)](#quick-start) [![MIT](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![Tests](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml/badge.svg)](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml)
-
-If you switch between projects, save shared preferences once and keep project notes in separate Markdown files on your machine. On startup, Codex loads only your shared files and the single page for the active project. You review and approve every proposed edit.
+If you switch between repositories, keep shared preferences like “start with the answer” in one local Markdown file and each project’s deadlines in its own notes. You approve each proposed edit.
 
 [![One question, two exhibitions. Alpha closes at noon on April 2. Beta closes on the evening of May 9. Each result points to its own project note.](docs/images/project-recall-en.svg)](evals/recall/cases.json)
 
-In this [synthetic test](evals/recall/cases.json), `recall.py` finds a different deadline in each directory and cites the exact file and line. The diagram translates the Chinese examples and uses short names for project keys. [See the evaluation](evals/recall/RESULTS.md).
+**Alpha · April 2 at noon. Beta · May 9 in the evening.** In this [synthetic test](evals/recall/cases.json), `recall.py` cites a different file and line for each answer. The illustration translates the test cases and shortens the project keys. [See the evaluation](evals/recall/RESULTS.md).
 
 ## One-click setup prompt
 
 Paste into Codex with local shell access. Requires Git and Python 3.10+. No extra API key needed.
 
 ```text
-Follow “Connect this project” in https://github.com/wind127/codex-memory-kit README.md. Ask only for missing inputs and verify setup.
+Follow “Connect this project” at https://github.com/wind127/codex-memory-kit to set up Codex memory and verify the project key.
 ```
+
+**Check the boundary.** Start a fresh chat in each of two repositories. Each should load the same shared preferences and only its own project page. The two project keys should differ.
 
 ### Connect this project
 
@@ -107,3 +107,7 @@ python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/paired.jso
 ```
 
 [MIT license](LICENSE) · [Privacy](SECURITY.md). Independently maintained; not affiliated with OpenAI.
+
+---
+
+[![Local-first](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square)](#privacy-upgrades-and-uninstall) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3265bc?style=flat-square)](#quick-start) [![MIT](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![Tests](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml/badge.svg)](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml)

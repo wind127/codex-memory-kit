@@ -2,23 +2,23 @@
 
 [English](README.md) · **简体中文** · [一键部署](#一键部署-prompt) · [手动安装](#快速开始) · [升级旧目录](RECALL.md)
 
-**让 Codex 记住「先给结论」，也分得清两场展览的截稿日。**
+**两个项目都问“什么时候截稿？”，Codex 能分清吗？**
 
-[![本地优先](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square)](#隐私升级和撤回) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3265bc?style=flat-square)](#快速开始) [![MIT](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![Tests](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml/badge.svg)](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml)
-
-同时用 Codex 跟进几个项目时，把回复习惯写进本机的通用偏好，把各自的截止日期写进项目笔记。新会话只加载通用文件和当前项目那一页，复盘建议由你逐条批准。
+同时跟进多个项目时，把“先给结论”写进本机共用的 Markdown 偏好，把各自的截稿日写进项目笔记。每条修改建议都由你确认。
 
 [![同一句征稿查询在两个示例项目中分别返回四月二日中午和五月九日傍晚，并标明出处](docs/images/project-recall.svg)](evals/recall/cases.json)
 
-在[两场虚构展览](evals/recall/cases.json)里问同一个问题，`recall.py` 会连同日期一起给出来源文件和行号。图中用 Alpha 和 Beta 代替真实项目键。[查看评测](evals/recall/RESULTS.md)
+**Alpha 截至 4 月 2 日中午，Beta 截至 5 月 9 日傍晚。** 在这组[虚构展览案例](evals/recall/cases.json)中，`recall.py` 给出各自的来源文件和行号。图中用简称代替项目键。[查看评测](evals/recall/RESULTS.md)
 
 ## 一键部署 Prompt
 
 把这句交给能操作本机终端的 Codex。部署需要 Git 和 Python 3.10+，无需额外密钥。
 
 ```text
-按 https://github.com/wind127/codex-memory-kit 的 README.zh-CN.md「正式接入」部署并验证当前项目，沿用已有配置，只问缺项。
+按 https://github.com/wind127/codex-memory-kit 的 README.zh-CN.md「正式接入」配置 Codex 记忆并核验当前项目键。
 ```
+
+**检查项目隔离。** 在两个不同仓库各开一次新会话，通用偏好应相同，项目键应不同，每次只加载对应仓库的项目页。
 
 ### 正式接入
 
@@ -115,3 +115,7 @@ python -I -B -X utf8 evals/profile/benchmark.py --cases evals/profile/paired.jso
 ```
 
 项目受 [Greg Isenberg 的智能体使用指南](https://x.com/gregisenberg/status/2128546860163879229) 启发。仓库仅提供独立实现和自编案例，未收录指南原文、译文或配图。项目由社区维护，与 OpenAI 无隶属关系。[MIT](LICENSE)
+
+---
+
+[![本地优先](https://img.shields.io/badge/privacy-local--first-007f72?style=flat-square)](#隐私升级和撤回) [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3265bc?style=flat-square)](#快速开始) [![MIT](https://img.shields.io/badge/license-MIT-536579?style=flat-square)](LICENSE) [![Tests](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml/badge.svg)](https://github.com/wind127/codex-memory-kit/actions/workflows/test.yml)
