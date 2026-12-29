@@ -1,6 +1,6 @@
 # Codex Memory Kit
 
-**English** · [简体中文](README.zh-CN.md) · [One-click setup](#one-click-setup-prompt) · [Manual setup](#quick-start) · [Brain 2.0](#brain-20) · [Existing installations](RECALL.md)
+**English** · [简体中文](README.zh-CN.md) · [One-click setup](#one-click-setup-prompt) · [Manual setup](#manual-setup) · [Brain 2.0](#brain-20) · [Existing installations](RECALL.md)
 
 **Ask Codex “When do submissions close?” in two projects. Get the right deadline in each.**
 
@@ -10,12 +10,14 @@ If you switch between repositories, keep shared preferences like “start with t
 
 **Alpha · April 2 at noon. Beta · May 9 in the evening.** In this [synthetic test](evals/recall/cases.json), `recall.py` cites a different file and line for each answer. The illustration translates the test cases and shortens the project keys. [See the evaluation](evals/recall/RESULTS.md).
 
-## One-click setup prompt
+## Quick start
+
+### One-click setup prompt
 
 Paste into Codex with local shell access. Requires Git and Python 3.10+. No extra API key needed.
 
 ```text
-Follow “Connect this project” at https://github.com/wind127/codex-memory-kit to set up Codex memory and verify the project key.
+Follow “Connect this project” at https://github.com/wind127/codex-memory-kit to preview the setup, preserve my existing rules, connect the memory directory after confirmation and report the active instructions file and project key.
 ```
 
 **Check the boundary.** Start a fresh chat in each of two repositories. Each should load the same shared preferences and only its own project page. The two project keys should differ.
@@ -28,9 +30,9 @@ Follow “Connect this project” at https://github.com/wind127/codex-memory-kit
 
 <a id="快速开始"></a>
 
-## Quick start
+### Manual setup
 
-Manual setup needs Git and Python 3.10+ (stdlib only; substitute `python3` if needed).
+Use the [one-click setup prompt](#one-click-setup-prompt) above or follow the manual steps below with Git and Python 3.10+ (standard library only). Substitute `python3` if needed.
 
 **Preview the files** for the private directory at `~/brain`:
 
@@ -49,8 +51,10 @@ python -I -B -X utf8 init.py --apply
 ### Connect Codex
 
 1. Add a dated preference to `voice.md` (template headings are in Chinese; write notes in any language).
-2. Inspect the generated `GLOBAL.md` and merge its marked block into your active [global Codex instructions](https://developers.openai.com/codex/guides/agents-md) (`~/.codex/AGENTS.md` by default), preserving existing rules.
+2. Locate your [global Codex instructions](https://developers.openai.com/codex/guides/agents-md). Start in `CODEX_HOME` if set, otherwise `~/.codex`. If that directory contains a nonempty `AGENTS.override.md`, use it. Otherwise use `AGENTS.md` in the same directory. Back up the active file, inspect the generated `GLOBAL.md` and merge its marked block once, keeping existing rules.
 3. Open a new Codex session in a project and ask for your preference and project key. Save a project-only rule to `projects/<key>.md`, then open another repository to verify it is not loaded there.
+
+To check manually, run the command from `GLOBAL.md` in the target project. Append `--key` to print just the project key. A Git repository shares one key across its subdirectories and worktrees. Outside Git, the current path determines the key. Check it again after moving a repository.
 
 | File in private folder | Purpose |
 | --- | --- |

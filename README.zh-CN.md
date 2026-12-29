@@ -1,6 +1,6 @@
 # Codex Memory Kit
 
-[English](README.md) · **简体中文** · [一键部署](#一键部署-prompt) · [手动安装](#快速开始) · [升级旧目录](RECALL.md)
+[English](README.md) · **简体中文** · [一键部署](#一键部署-prompt) · [手动安装](#手动安装) · [升级旧目录](RECALL.md)
 
 **两个项目都问“什么时候截稿？”，Codex 能分清吗？**
 
@@ -10,12 +10,14 @@
 
 **Alpha 截至 4 月 2 日中午，Beta 截至 5 月 9 日傍晚。** 在这组[虚构展览案例](evals/recall/cases.json)中，`recall.py` 给出各自的来源文件和行号。图中用简称代替项目键。[查看评测](evals/recall/RESULTS.md)
 
-## 一键部署 Prompt
+## 快速开始
+
+### 一键部署 Prompt
 
 把这句交给能操作本机终端的 Codex。部署需要 Git 和 Python 3.10+，无需额外密钥。
 
 ```text
-按 https://github.com/wind127/codex-memory-kit 的 README.zh-CN.md「正式接入」配置 Codex 记忆并核验当前项目键。
+请按 https://github.com/wind127/codex-memory-kit 的 README.zh-CN.md「正式接入」预览配置，保留已有规则，等我确认后接入记忆目录，返回实际生效的全局指令文件和当前项目键。
 ```
 
 **检查项目隔离。** 在两个不同仓库各开一次新会话，通用偏好应相同，项目键应不同，每次只加载对应仓库的项目页。
@@ -26,9 +28,9 @@
 2. 回到原项目运行私有目录的 `context.py --key` 和 `recall.py --audit`，核实项目键、工具状态和实际生效的指令文件。报告私有目录及下次使用方法。新会话在该项目询问「当前项目键是什么」，应与检查结果一致。
 3. 只有本人确认内容和范围后才保存偏好。启动时加载的文字可能交给 Codex 的模型服务。部署不读聊天、不上传记忆库、不安装额外技能或启用定时任务。
 
-## 快速开始
+### 手动安装
 
-手动安装需要 Git 和 Python 3.10+，无需安装 Python 包。若系统命令为 `python3`，请替换下文的 `python`。
+可以直接用上面的[一键部署 Prompt](#一键部署-prompt)，也可以按下列步骤手动安装。需要 Git 和 Python 3.10+，无需安装 Python 包。若系统命令为 `python3`，请替换下文的 `python`。
 
 **先预览**将要写入 `~/brain` 的文件。
 
@@ -47,7 +49,7 @@ python -I -B -X utf8 init.py --apply
 ### 让记忆生效
 
 1. 在私有目录的 `voice.md` 里写一句通用偏好，注明日期。也可以先让 Codex 逐个提问，只记录你确认的答案。
-2. 检查生成的 `GLOBAL.md`。将其中带起止标记的规则合并到 [Codex 全局指令](https://developers.openai.com/codex/guides/agents-md)（默认 `~/.codex/AGENTS.md`）。保留现有内容。若设置了 `CODEX_HOME` 或非空的 `AGENTS.override.md`，请合并到实际生效的文件。
+2. 找到 [Codex 全局指令](https://developers.openai.com/codex/guides/agents-md)。设置了 `CODEX_HOME` 时进入该目录，否则进入 `~/.codex`。若其中有非空的 `AGENTS.override.md`，就用它，否则用同目录的 `AGENTS.md`。先备份生效的文件，再检查生成的 `GLOBAL.md`，将带起止标记的规则合并一次，保留已有内容。
 3. 在目标项目开新会话，问“我的回复偏好是什么？当前项目键是什么？”然后试说“仅在这个项目记住，发布前检查链接”。核对写入的 `projects/<项目键>.md`，再换个仓库，确认这条约定没有被加载。
 
 手动检查时，在目标项目运行 `GLOBAL.md` 里的命令。加 `--key` 只显示项目键。同一 Git 仓库的子目录和工作树共用一个键。非 Git 目录按当前路径区分。移动仓库后请重新核对键。
