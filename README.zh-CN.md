@@ -40,6 +40,8 @@ cd codex-memory-kit
 python -I -B -X utf8 init.py
 ```
 
+如需英文初始化提示，可在任一 `init.py` 命令后加 `--lang en`，包括 `--extend`。此选项只改变预览和结果提示，不会重命名文件或翻译模板。另见[复盘开关与撤回说明（英文）](review/controls.en.md)。
+
 **确认路径后再创建**私有目录。已有 Memory Kit 请改用[兼容扩展](RECALL.md)。要另选空目录，请给两条安装器命令都加 `--home "<其他空目录的绝对路径>"`。目录须在 Git 工作区外。
 
 ```sh

@@ -81,7 +81,7 @@ def install(home, files):
             out.write(data)
 
 
-def extend(path, apply):
+def extend(path, apply, lang='zh-CN'):
     # Reuse private-home validation and exclusive file creation. Do not run vault setup.
     source_bytes("obsidian/setup.py")
     setup = runpy.run_path(str(SOURCE / "obsidian" / "setup.py"))
@@ -96,17 +96,22 @@ def extend(path, apply):
             files[target] = incoming
         elif target.read_bytes().replace(b"\r\n", b"\n") != incoming.replace(b"\r\n", b"\n"):
             raise ValueError(f"已有不同版本的 {name}，已保留原件。请先比较差异。")
-    print(f"已有私人目录　{home}")
+    print(f"Existing private directory: {home}" if lang == "en" else
+              f"已有私人目录　{home}")
     if (home / "context.py").read_bytes() != source_bytes("context.py"):
-        print("保留现有启动脚本。它可能全文显示版本化记录，请仅在 local/recall 使用参考卡。")
-    print(f"新增工具与说明 {len(files)} 个。")
+        print("Keeping the existing startup script. It may print full versioned records. Keep reference cards in local/recall." if lang == "en" else
+              "保留现有启动脚本。它可能全文显示版本化记录，请仅在 local/recall 使用参考卡。")
+    print(f"Missing tools and guides: {len(files)}" if lang == "en" else
+              f"新增工具与说明 {len(files)} 个。")
     for target in files:
         print("  " + str(target.relative_to(home)))
     if apply:
         setup["install"](home, [], files)
-        print("已补齐工具。保留原有启动脚本、全局规则、定时任务和记忆。")
+        print("Installed missing tools. Existing startup scripts, global instructions, schedules and notes are unchanged." if lang == "en" else
+              "已补齐工具。保留原有启动脚本、全局规则、定时任务和记忆。")
     else:
-        print("仅预览，未写入。确认后加 --apply。")
+        print("Preview only. No files written. Check the list before adding --apply." if lang == "en" else
+              "仅预览，未写入。确认后加 --apply。")
 
 
 def main():
@@ -114,24 +119,33 @@ def main():
     parser.add_argument("--home", type=Path, default=Path.home() / "brain", help="私人目录，默认 ~/brain")
     parser.add_argument("--apply", action="store_true", help="确认创建文件")
     parser.add_argument("--extend", action="store_true", help="仅向已有私人目录补齐检索与复盘工具")
+    parser.add_argument("--lang", choices=("zh-CN", "en"), default="zh-CN",
+                        help="Language for setup messages. Installed files keep their names and contents.")
     args = parser.parse_args()
+    lang = args.lang
     try:
         if args.extend:
-            extend(args.home, args.apply)
+            extend(args.home, args.apply, lang)
             return
         home = destination(args.home)
         files = payload(home)
-        print(f"私人目录　{home}")
-        print("目录　" + "、".join(FOLDERS))
-        print("文件　" + "、".join(files))
+        print(f"Private directory: {home}" if lang == "en" else
+              f"私人目录　{home}")
+        print("Folders: " + ", ".join(FOLDERS) if lang == "en" else "目录　" + "、".join(FOLDERS))
+        print("Files: " + ", ".join(files) if lang == "en" else "文件　" + "、".join(files))
         if not args.apply:
-            print("仅预览，未写入。确认路径和内容后加 --apply。")
+            print("Preview only. No files written. Check the destination and contents before adding --apply." if lang == "en" else
+              "仅预览，未写入。确认路径和内容后加 --apply。")
             return
         install(home, files)
     except (OSError, RuntimeError, ValueError) as error:
+        if lang == "en":
+            parser.exit(1, f"Setup stopped. Check the destination before retrying. Original detail: {error}\n")
         parser.exit(1, f"初始化停止。{error}\n")
-    print("已创建私人目录。检查 GLOBAL.md 后自行合并到全局规则。")
-    print("未修改 Codex 配置、安装技能、创建 Git 仓库或启用复盘。")
+    print("Created the private directory. Review GLOBAL.md before merging its marked block into your global instructions." if lang == "en" else
+              "已创建私人目录。检查 GLOBAL.md 后自行合并到全局规则。")
+    print("Codex settings are unchanged. No skills or Git repository were installed. Daily review is off." if lang == "en" else
+              "未修改 Codex 配置、安装技能、创建 Git 仓库或启用复盘。")
 
 
 if __name__ == "__main__":

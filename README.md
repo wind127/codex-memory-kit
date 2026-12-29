@@ -42,6 +42,8 @@ cd codex-memory-kit
 python -I -B -X utf8 init.py
 ```
 
+For English setup messages, append `--lang en` to any `init.py` command, including `--extend`. This changes the preview and result messages only. File names and templates stay the same. See [daily review and rollback](review/controls.en.md) before enabling a schedule.
+
 **Verify the path, then create it.** For an existing directory, follow the [upgrade guide](RECALL.md). To pick another empty folder outside Git, add `--home "<absolute path>"` to both commands.
 
 ```sh
