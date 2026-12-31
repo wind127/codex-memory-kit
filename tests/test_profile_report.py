@@ -98,8 +98,22 @@ class ProfileCase(unittest.TestCase):
     def test_bad_json_private_input_and_too_long_lines_fail_without_writes(self):
         for bad in [CANARY.encode(), b"\xff", b"["*2000+b"]"*2000,
                     b" " * (2 * 1024 * 1024 + 1)]:
-            self.invoke("--apply", data=jsonl([event()]) + bad, ok=False)
-        self.assertEqual(list(self.notes.iterdir()), [])
+            with self.subTest(length=len(bad)):
+                self.invoke("--apply", data=jsonl([event()]) + bad, ok=False)
+                self.assertEqual(list(self.notes.iterdir()), [])
+
+    def test_nested_metadata_and_overflow_reject_whole_batch_even_on_ignored_rows(self):
+        for bad in (b'{"meta":' + b'[' * 512 + b']' * 512 + b'}',
+                    b'{"timestamp":1e9999}', b'{"meta":[-1e9999]}'):
+            with self.subTest(length=len(bad)):
+                self.invoke("--apply", data=jsonl([event()]) + bad, ok=False)
+                self.assertEqual(list(self.notes.iterdir()), [])
+
+    def test_nesting_counts_containers_not_punctuation_in_user_text(self):
+        good = b'{"meta":' + b'[' * 511 + b'1.25' + b']' * 511 + b'}'
+        text = '记录阅读笔记 ' + ('["{}"]' * 600)
+        data = jsonl([event(text)]) + good
+        self.assertEqual(json.loads(self.invoke("--json", data=data))["messages"], 1)
 
     def test_ambiguous_role_and_invalid_json_constants_reject_entire_import(self):
         for raw in [b'{"role":"assistant","role":"user"}', b'{"timestamp":NaN}']:

@@ -9,6 +9,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -21,6 +22,7 @@ SOURCES = frozenset("codex chatgpt claude gemini cursor cline antigravity other"
 MAX_LINE = 2 * 1024 * 1024
 MAX_DOCUMENT = 128 * 1024 * 1024
 MAX_RECORDS = 100_000
+MAX_NESTING = 512
 LABELS = {
     "research": "论文与研究", "career": "求职与面试", "creative": "故事与写作",
     "code": "软件与开发", "ai": "AI 与工具", "media": "视听与设计", "knowledge": "记忆与笔记",
@@ -205,8 +207,21 @@ def strict_json(raw):
             raise ValueError()
         return obj
 
-    return json.loads(raw.decode("utf-8-sig"), parse_constant=reject_constant,
+    # Decoder recursion limits vary across Python releases. Validate even
+    # metadata that the summarizer skips, before accepting any part of a batch.
+    def validate(value, depth=0):
+        if isinstance(value, (list, dict)):
+            if depth >= MAX_NESTING:
+                raise ValueError()
+            for child in value.values() if isinstance(value, dict) else value:
+                validate(child, depth + 1)
+        elif isinstance(value, float) and not math.isfinite(value):
+            raise ValueError()
+
+    data = json.loads(raw.decode("utf-8-sig"), parse_constant=reject_constant,
                       object_pairs_hook=unambiguous)
+    validate(data)
+    return data
 
 
 def read_lines(stream):
